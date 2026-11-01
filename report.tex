@@ -178,6 +178,29 @@ We do a 60/20/20 train/validation/test split and uses binary cross entropy loss,
 \subsection{DistilBERT Transformer}
 \label{sec:transformer}
 
+DistilBERT is a Transformer-based Neural Network language model created through the distillation of the BERT model [5]. The DistilBERT model is intended as a small general purpose Natural Language Processor (NLP) which can be fine-tuned for specific use cases. Our use case of detecting spam messages involves NLP in order to classify messages as either spam or ham. Therefore we can save compute cost and time by transferring the general NLP learning to our specific use case through fine tuning with our data set. 
+
+Our data set follows the structure: \\
+	\textbf{Input:} Sequence of words representing an SMS message, either spam, or ham. \\
+	\textbf{Output:} Output class of either spam, or ham.\\
+
+Since DistilBERT is a NLP distilled from a next sentence predictor we will need to update the output format to represent classes. This is done by including a Linear Regression layer on top of the pooled output layer of DistillBERT [9]. This architecture is available through the `DistilBertForSequenceClassification` Transformer model available on Hugging Face [9].
+%[Describe the type of neural network you plan to use and why it fits the task and the structure of the data.]
+%[Explain the key layers or components, their roles, and how information flows through the model. Include relevant dimensions or hyperparameters where known.]
+
+\subsection{Input and Output}
+The SuperSMS 
+%[Specify the input representation, output format, prediction target, and any activation functions or loss functions you plan to use.]
+
+\subsection{Training Strategy}
+\textbf{Optimizer:} We will be using AdamW as the optimizer.\\
+\textbf{Learning Rate:} \\
+\textbf{Batch Size:} \\
+\textbf{Epochs:} \\
+\textbf{Regularizers:} \\
+\textbf{Loss Function:} Since our use case is classification we will be using Cross-Entropy Loss.\\
+\textbf{Evaluation Metrics:} \\
+% [Describe the planned optimizer, learning rate, batch size, number of epochs, regularization, and evaluation metrics. Mark undecided choices as preliminary plans.]
 
 % ============================================================
 \section{Model Architecture Figure}
@@ -304,6 +327,12 @@ regularly and adjust tasks if delays or workload conflicts arise.
 
 \medskip
 [9] Kingma, D. P. \& Ba, J. (2015). Adam: A method for stochastic optimization. \textit{Proceedings of the 3rd International Conference on Learning Representations (ICLR)}. https://doi.org/10.48550/arXiv.1412.6980
+
+\medskip
+[10] Hugging Face. (n.d.). \textit{DistilBERT. Transformers documentation (Version 5.22.1)}. https://huggingface.co/docs/transformers/v5.22.1/en/model\_doc/distilbert\#transformers.DistilBertForSequenceClassification
+
+\medskip
+[11] Salman, Muhammad and Ikram, Muhammad and Kaafar, Mohamed Ali. (2024) Investigating Evasive Techniques in SMS Spam Filtering: A Comparative Analysis of Machine Learning Models \textit{IEEE Access} https://ieeexplore.ieee.org/document/10431737
 
 \end{document}
 ```
