@@ -33,6 +33,8 @@
   University of Toronto
 }
 
+\raggedbottom
+
 \begin{document}
 
 \maketitle
@@ -124,58 +126,70 @@ discovered during data exploration. Add plots or tables if useful.]
 
 % ============================================================
 \section{Model Architecture}
+\label{sec:model}
 
-\subsection{Model Overview}
+We compare two classifiers that read the same input and are trained on the same dataset. The first is a bidirectional LSTM (Section \ref{sec:lstm}) and the second is a Transformer encoder built off of DistilBERT model (Section \ref{sec:transformer}). Because everything except the model is shared, difference in results come from the architecture choices. 
 
-[Describe the type of neural network you plan to use and why it fits
-the task and the structure of the data.]
+\subsection{Bidirectional LSTM}
+\label{sec:lstm}
 
-\subsection{Architecture Components}
+\subsubsection{Model Overview}
+Spam detection is treated as a binary classification of a sequence of characters to spam or ham. The input is a sequence of characters. The model reads an SMS one character at a time and output the probability that it is a spam. Our first model is a bidirectional LSTM.
 
-[Explain the key layers or components, their roles, and how information
-flows through the model. Include relevant dimensions or hyperparameters
-where known.]
+\paragraph{Why this architecture.}
+We use characters rather than words as input so that we do not lose information that signals spam, such as capital letters (in the Super SMS dataset, 36\% of spam messages contain an all capital word, versus 8\% of ham), phone numbers, and links. A word level model would replace any word it has not seen in training with a single ``unknown'' token, and about 80\% of the URLs in our test split never appear in the training split. 
 
-\subsection{Input and Output}
+Character input makes the sequences long, so we use an LSTM. Unlike a regular RNN, which tends to forget the start of a long sequence, an LSTM can remember information over hundreds of steps. Lastly, an LSTM remembers best what it read last, but spam cues can appear at both the start and end of a message. A bidirectional LSTM addresses this by reading the message twice, once forwards and once backwards, so that neither end is forgotten. 
 
-[Specify the input representation, output format, prediction target,
-and any activation functions or loss functions you plan to use.]
+\subsubsection{Architecture Components}
+The model has four parts, shown in Figure \ref{fig:lstm}.
 
-\subsection{Training Strategy}
+\textbf{(1) Character embedding:} each character is mapped to a learned 64 dimensional vector. The vocabulary is every character in the training split (153 in Super SMS), plus a padding token and an unknown token for characters never seen in training. Upper and lower case are separate entries, so capitalization is kept.
 
-[Describe the planned optimizer, learning rate, batch size, number of
-epochs, regularization, and evaluation metrics. Mark undecided choices
-as preliminary plans.]
+\textbf{(2) BiLSTM layer:} one layer with 128 hidden units per direction. The forward LSTM reads characters $1 \dots T$ and the backward LSTM reads $T \dots 1$, each with its own weights.
+
+\textbf{(3) Message vector:} we concatenate the forward state after the last character and the backward state after the first character, $z = [\overrightarrow{h}_T;\overleftarrow{h}_1] \in \mathbb{R}^{256}$. Both halves have read the whole message, and $z$ has the same size for every message length. We will also try mean pooling over all time steps.
+
+\textbf{(4) Classifier: } dropout ($p = 0.3$), a linear layer from 256 to 1, and a sigmoid give $\hat{y} = P(\text{spam})$. Table~\ref{tab:params} lists the learned parameters of each part.
+
+\begin{table}[htbp]
+  \centering \small
+  \caption{Learned parameters of the BiLSTM, split into weights and biases.}
+  \label{tab:params}
+  \begin{tabular}{lrrr}
+    \toprule
+    Component & Weights & Biases & Total \\
+    \midrule
+    (1) Embedding ($155 \times 64$) & 9{,}920 & 0 & 9{,}920 \\
+    (2) BiLSTM, 2 directions $\times$ 4 gates & 196{,}608 & 2{,}048 & 198{,}656 \\
+    (4) Linear layer ($256 \to 1$) & 256 & 1 & 257 \\
+    \midrule
+    Total & 206{,}784 & 2{,}049 & 208{,}833 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsubsection{Input and Output}
+The input is the raw message as a sequence of character indices. Apart from the data checks in Section 3, the text is not modified. Case, digits, punctuation, and URLs are kept, and messages are not truncated. Duplicates are detected case sensitively, so messages that differ only in capitalization are kept as separate examples. Because the LSTM handles any length, each message is read in full. Padding within a batch is skipped by packing sequences by length. The output is $\hat{y} \in (0, 1)$, a message is labelled  spam if $\hat{y} \geq 0.5$, a threshold we may tune on the validation set. 
+
+\subsubsection{Training Strategy}
+We do a 60/20/20 train/validation/test split and uses binary cross entropy loss, weighting spam by $N_\text{ham}/N_\text{spam} \approx 1.6$ because spam is only 39\% of the data. As a preliminary plan, we minimize the loss with the Adam optimizer [9] (learning rate 0.001, batch size 64) for up to 20 epochs. After each epoch we compute the F1 score on the validation set and stop once it stops improving. Dropout and early stopping help prevent overfitting. Since most messages are not spam, we evaluate with precision, recall, and F1 score on the spam class instead of accuracy.
+
+\subsection{DistilBERT Transformer}
+\label{sec:transformer}
+
 
 % ============================================================
 \section{Model Architecture Figure}
 
-% Upload your figure to Overleaf, for example as architecture.png.
-% Replace the filename below with your actual figure filename.
-
 \begin{figure}[H]
     \centering
-    % Uncomment once your figure has been uploaded.
-    % \includegraphics[width=0.9\linewidth]{architecture.png}
-
-    \fbox{
-        \parbox[c][2.0in][c]{0.85\linewidth}{
-            \centering
-            \textbf{Architecture Figure Placeholder}\\[0.5em]
-            Input Data $\rightarrow$ Preprocessing
-            $\rightarrow$ Neural Network
-            $\rightarrow$ Prediction
-            $\rightarrow$ Evaluation
-        }
-    }
-
-    \caption{Overview of the proposed model architecture.
-    Replace this placeholder with a diagram showing the actual
-    data flow and important model components.}
-    \label{fig:architecture}
+    \includegraphics[width=\linewidth, trim={83 78 99 63}, clip]{Diagram/LSTM Architecture.png}
+    \caption{The character level BiLSTM on the first message of the Super SMS dataset. Each character is embedded and read by a forward LSTM (blue, left to right) and a backward LSTM (orange, right to left). Only the two highlighted final states are kept: $\protect\overrightarrow{h}_{93}$ has just read the link at the end and $\protect\overleftarrow{h}_1$ has just read the opening. Together they form $z$, which is mapped to the spam probability (0.97 is illustrative).}
+    \label{fig:lstm}
 \end{figure}
 
-[Explain the key design choices illustrated in Figure~\ref{fig:architecture}.]
+
 
 % ============================================================
 \section{Ethical Considerations}
@@ -296,6 +310,11 @@ https://onlinelibrary.wiley.com/doi/10.1002/cpe.6989
 
 \medskip
 [8] Ababneh, A., \& Bani Younes, M. (2026). ML-Based SMS Messaging Spam Detection: Impacts of Text Feature Extraction Techniques. \textit{Journal of Cybersecurity and Privacy}, \textit{6}(4), 125. https://doi.org/10.3390/jcp6040125
+
+\medskip
+[9] Kingma, D. P. \& Ba, J. (2015).
+Adam: A method for stochastic optimization.
+In \textit{Proceedings of the 3rd International Conference on Learning Representations (ICLR)}. https://doi.org/10.48550/arXiv.1412.6980
 
 \end{document}
 ```
