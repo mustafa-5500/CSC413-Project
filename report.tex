@@ -188,11 +188,11 @@ Since DistilBERT is a NLP distilled from a next sentence predictor we will need 
 %[Describe the type of neural network you plan to use and why it fits the task and the structure of the data.]
 %[Explain the key layers or components, their roles, and how information flows through the model. Include relevant dimensions or hyperparameters where known.]
 
-\subsection{Input and Output}
+\subsubsection{Input and Output}
 The SuperSMS 
 %[Specify the input representation, output format, prediction target, and any activation functions or loss functions you plan to use.]
 
-\subsection{Training Strategy}
+\subsubsection{Training Strategy}
 \textbf{Optimizer:} We will be using AdamW as the optimizer.\\
 \textbf{Learning Rate:} \\
 \textbf{Batch Size:} \\
@@ -210,6 +210,13 @@ The SuperSMS
     \includegraphics[width=\linewidth, trim={83 78 99 63}, clip]{Diagram/LSTM Architecture.png}
     \caption{The character level BiLSTM on the first message of the Super SMS dataset. Each character is embedded and read by a forward LSTM (blue, left to right) and a backward LSTM (orange, right to left). Only the two highlighted final states are kept: $\protect\overrightarrow{h}_{93}$ has just read the link at the end and $\protect\overleftarrow{h}_1$ has just read the opening. Together they form $z$, which is mapped to the spam probability (0.97 is illustrative).}
     \label{fig:lstm}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\linewidth]{Diagram/DistilBERT Architecture.png}
+    \caption{The DistilBERT model architecture and components [12].}
+    \label{fig:dstlbert}
 \end{figure}
 
 
@@ -333,6 +340,10 @@ regularly and adjust tasks if delays or workload conflicts arise.
 
 \medskip
 [11] Salman, Muhammad and Ikram, Muhammad and Kaafar, Mohamed Ali. (2024) Investigating Evasive Techniques in SMS Spam Filtering: A Comparative Analysis of Machine Learning Models \textit{IEEE Access} https://ieeexplore.ieee.org/document/10431737
+
+\medskip
+[12] Hadeer Adel, Abdelghani Dahou, Alhassan Mabrouk, Mohamed Abd Elaziz, Mohammed Kayed,
+Ibrahim Mahmoud El-Henawy, Samah Alshathri, \& Abdelmgeid Amin Ali. (2022).  Improving Crisis Events Detection Using DistilBERT with Hunger Games Search Algorithm. \textit{MDPI Mathematics}. https://www.mdpi.com/2227-7390/10/3/447
 
 \end{document}
 ```
