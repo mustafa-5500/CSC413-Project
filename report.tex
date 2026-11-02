@@ -1,8 +1,7 @@
-\PassOptionsToPackage{numbers,sort&compress}{natbib}
 \documentclass{article}
 
 % NeurIPS style file
-\usepackage[main, final]{neurips_2026}
+\usepackage{neurips_2026}
 
 % Packages
 \usepackage[utf8]{inputenc}
@@ -19,29 +18,20 @@
 \usepackage{enumitem}
 \usepackage{array}
 \usepackage{tabularx}
-\usepackage{subcaption}
 
 % Project title and authors
 \title{CSC413 Project Proposal: Comparative Analysis of DistilBERT and BiLSTM for SMS Spam Detection}
 
 \author{
+  Member One \\
+  University of Toronto
+  \And
+  Member Two \\
+  University of Toronto
+  \And
   Angela Min Jun Liang \\
-  University of Toronto\\
-  ange.liang@mail.utoronto.ca
-  \And
-  Miranda Wang \\
-  University of Toronto\\
-  mirand.wang@mail.utoronto.ca
- \And
-  Mustafa Faheem \\
-  University of Toronto\\
-  mustafa.faheem@mail.utoronto.ca
-  \And
-  Zhi Dong (Yoyo) Li \\
-  University of Toronto\\
-  yoyozhidong.li@mail.utoronto.ca
+  University of Toronto
 }
-
 
 \raggedbottom
 
@@ -69,6 +59,7 @@ As digital technology advances, text messaging has become a common way for peopl
 % ============================================================
 \section{Introduction}
 
+% Explain WHAT, WHY, and SO WHAT.
 % - What problem are you solving?
 % - Why is the problem important?
 % - Who might benefit from a solution?
@@ -76,14 +67,12 @@ As digital technology advances, text messaging has become a common way for peopl
 % - What is your general approach?
 % - What are your main goals and expected contributions?
 
-SMS spam messages pose a significant threat due to their potential for phishing, identity theft, and financial fraud. The U.S. Federal Trade Commission (FTC) reported that consumers lost \$470 million to text-message scams in 2024, more than five times the amount reported in 2020 \cite{chesnes2025top}. Common scams include fake delivery updates, fraudulent job offers, and false fraud alerts \cite{chesnes2025top}. Because text messages are often short and use informal language, abbreviations, and misspellings \cite{almeida2011contributions,xia2023hybrid}, spam detection systems that rely mainly on specific keywords can be less effective. Therefore, spam detection should consider word relationships and the message's overall context to distinguish spam from legitimate texts.
+SMS spam messages have become a significant concern because they can expose people to phishing, identity theft, and financial fraud. The U.S. Federal Trade Commission (FTC) reported that consumers lost \$470 million to text-message scams in 2024, more than five times the amount reported in 2020 [1]. These scams often involve fake delivery updates, fraudulent job opportunities, or fake fraud alerts [1]. Although these messages may seem convincing at first, they often aim to trick recipients into providing personal information or taking unsafe actions. Because text messages are often short and use informal language, abbreviations, and misspellings [2, 3], spam detection systems that rely mainly on specific keywords can be less effective. Therefore, spam detection should consider word relationships and the message's overall context to distinguish spam from legitimate texts.
 
-Machine learning offers a way to identify patterns in text and use them to distinguish spam from legitimate messages. Recent work has explored Transformer-based approaches to SMS spam detection \cite{ilyasa2024optimized}. DistilBERT, a smaller and more computationally efficient version of BERT built using knowledge distillation, is one such model \cite{sanh2019distilbert}. Ilyasa and Khadidos \cite{ilyasa2024optimized} investigated an approach combining DistilBERT-derived representations with a Support Vector Machine (SVM) and a voting classifier for SMS spam classification. Recurrent neural networks, including Bidirectional Long Short-Term Memory (BiLSTM) networks, have also been used for SMS spam classification \cite{abayomi2022deep}. These approaches provide a basis for comparing pretrained Transformer models with recurrent neural networks. Comparing them under consistent experimental conditions can help clarify their relative effectiveness for SMS spam detection.
-
-
-Our project aims to determine whether a DistilBERT-based Transformer encoder can classify SMS spam more effectively than BiLSTM. We will evaluate both models using identical training, validation, and test splits to support a fair comparison. We will measure performance using precision, recall, and F1. Since these metrics capture different aspects of classification performance, they will help us assess whether DistilBERT offers a meaningful improvement over the BiLSTM baseline model.
+Machine learning offers a way to identify patterns in text and use them to distinguish spam from legitimate messages. Recent work has explored Transformer-based approaches to SMS spam detection [4]. DistilBERT, a smaller and more computationally efficient version of BERT built using knowledge distillation, is one such model [5]. Ilyasa and Khadidos [4] investigated an approach combining DistilBERT-derived representations with a Support Vector Machine (SVM) and a voting classifier. Their work provides further motivation for investigating pretrained language representations for spam classification. Recurrent neural networks, including Bidirectional Long Short-Term Memory (BiLSTM) networks, have also been used for SMS spam classification [6]. These approaches provide a basis for comparing pretrained Transformer models with recurrent neural networks. Comparing them under consistent experimental conditions can help clarify their relative effectiveness for SMS spam detection.
 
 
+Our project aims to determine whether a DistilBERT-based Transformer encoder can classify SMS spam more effectively than BiLSTM. We will evaluate both models using identical training, validation, and test splits to support a fair comparison. We will measure performance using accuracy, F1-score, and area under the precision-recall curve (PR-AUC). Since these metrics capture different aspects of classification performance, they will help us assess whether DistilBERT offers a meaningful improvement over the BiLSTM baseline model.
 % ============================================================
 \section{Background and Related Work}
 
@@ -93,16 +82,18 @@ Our project aims to determine whether a DistilBERT-based Transformer encoder can
 
 \subsection{DistilBERT and Transfer Learning}
 
-Transfer learning is a machine learning approach in which knowledge acquired from one task is reused for another. In natural language processing, this typically involves pretraining a model on large amounts of text and then adapting it to a specific task using labeled data \cite{sanh2019distilbert}. By reusing language patterns learned during pretraining, the model does not need to learn all its representations from scratch. DistilBERT is an example of this approach. In comparison to the BERT model, which is a large pretrained Transformer-based language model, DistilBERT is smaller and more computationally efficient while retaining much of its language-understanding capability \cite{sanh2019distilbert}. During distillation, a smaller model learns to reproduce important behaviors of a larger teacher model, reducing its size while retaining much of its language-modeling capability. For SMS spam detection, DistilBERT can be fine-tuned on labeled messages so that its pretrained parameters adapt to distinguishing spam from legitimate texts. In our project, we compare this transfer learning approach with a BiLSTM trained from scratch to investigate whether pretrained language representations improve SMS spam classification.
+Transfer learning is a machine learning approach in which knowledge acquired from one task is reused for another. In natural language processing, this typically involves pretraining a model on large amounts of text and then adapting it to a specific task using labeled data [5]. By reusing language patterns learned during pretraining, the model does not need to learn all its representations from scratch. DistilBERT is an example of this approach. In comparison to the BERT model, which is a large pretrained Transformer-based language model, DistilBERT is smaller and more computationally efficient while retaining much of its language-understanding capability [5]. During distillation, a smaller model learns to reproduce important behaviors of a larger teacher model, reducing its size while retaining much of its language-modeling capability. For SMS spam detection, DistilBERT can be fine-tuned on labeled messages so that its pretrained parameters adapt to distinguishing spam from legitimate texts. In our project, we compare this transfer learning approach with a BiLSTM trained from scratch to investigate whether pretrained language representations improve SMS spam classification.
 
 \subsection{Bidirectional Long Short-Term Memory Networks}
 
-Long Short-Term Memory (LSTM) networks are a type of recurrent neural network designed to learn dependencies across sequential data. They use a cell state and gating mechanisms to control which information is retained, updated, or discarded as the sequence is processed. These mechanisms help LSTMs preserve relevant information over longer sequences than basic recurrent neural networks. A Bidirectional Long Short-Term Memory (BiLSTM) network extends this architecture by processing a sequence in both forward and backward directions \cite{schuster1997bidirectional}. The forward layer reads the message from the beginning to the end, while the backward layer processes it in reverse. Their outputs are combined to provide information from both preceding and following tokens. This can be useful for SMS classification because the interpretation of a word or phrase may depend on the surrounding message. Unlike DistilBERT, which uses self-attention to model relationships across tokens, a BiLSTM builds its sequence representations through recurrent processing.
+Long Short-Term Memory (LSTM) networks are a type of recurrent neural network designed to learn dependencies across sequential data. They use a cell state and gating mechanisms to control which information is retained, updated, or discarded as the sequence is processed. These mechanisms help LSTMs preserve relevant information over longer sequences than basic recurrent neural networks. A Bidirectional Long Short-Term Memory (BiLSTM) network extends this architecture by processing a sequence in both forward and backward directions [7]. The forward layer reads the message from the beginning to the end, while the backward layer processes it in reverse. Their outputs are combined to provide information from both preceding and following tokens. This can be useful for SMS classification because the interpretation of a word or phrase may depend on the surrounding message. Unlike DistilBERT, which uses self-attention to model relationships across tokens, a BiLSTM builds its sequence representations through recurrent processing.
 
 \subsection{Relevant Research}
-Recent research has explored various approaches to SMS spam detection, including pretrained Transformer models and recurrent neural networks. Ababneh and Bani Younes \cite{ababneh2026ml} evaluated several text representation techniques, including TF-IDF, static word embeddings, contextual Transformer embeddings, and LSTM-based representations. The authors used the UCI SMS Spam Collection dataset alongside an additional dataset of previously unseen messages to assess model performance across data sources. Their study highlights the importance of text representation in SMS spam classification. Similarly, Ilyasa and Khadidos \cite{ilyasa2024optimized} investigated an approach that combines DistilBERT-derived representations with a Support Vector Machine (SVM) and a voting classifier. They also examined the effects of lemmatization and hyperparameter optimization. 
+Recent research has explored various approaches to SMS spam detection, including pretrained Transformer models and recurrent neural networks. Ababneh and Bani Younes [8], in \emph{ML-Based SMS Messaging Spam Detection: Impacts of Text Feature Extraction Techniques}, evaluated several text representation techniques, including TF-IDF, static word embeddings, contextual Transformer embeddings, and LSTM-based representations. The authors used the UCI SMS Spam Collection dataset alongside an additional dataset of previously unseen messages to assess model performance across data sources. Their study highlights the importance of text representation in SMS spam classification. Similarly, Ilyasa and Khadidos [4], in \emph{Optimized SMS Spam Detection Using SVM-DistilBERT and Voting Classifier: A Comparative Study on the Impact of Lemmatization}, investigated an approach that combines DistilBERT-derived representations with a Support Vector Machine (SVM) and a voting classifier. They also examined the effects of lemmatization and hyperparameter optimization.
 
-These studies are relevant to our project because they investigate how text representations and pretrained Transformer models can be used for SMS spam detection. However, their approaches differ from ours. Ababneh and Bani Younes focused primarily on comparing text representation techniques and classification methods, while Ilyasa and Khadidos used DistilBERT representations with traditional machine learning classifiers. In contrast, our project fine-tunes DistilBERT directly for SMS spam classification and compares it with a BiLSTM trained from scratch. This comparison allows us to investigate the differences between using pretrained language representations and learning sequential patterns directly from labeled training data. Our goal is to compare the performance of DistilBERT and BiLSTM for SMS spam detection rather than introducing a new model. Because the two models differ in architecture and pretraining, the comparison evaluates overall performance without determining which differences contribute most to the results.
+These studies are relevant to our project because they investigate how text representations and pretrained Transformer models can be used for SMS spam detection. However, their approaches differ from ours. Ababneh and Bani Younes focused primarily on comparing text representation techniques and classification methods, while Ilyasa and Khadidos used DistilBERT representations with traditional machine learning classifiers. In contrast, our project fine-tunes DistilBERT directly for SMS spam classification and compares it with a BiLSTM trained from scratch. This comparison allows us to investigate the differences between using pretrained language representations and learning sequential patterns directly from labeled training data.
+
+Our project compares the performance of DistilBERT and BiLSTM for SMS spam detection rather than introducing a new model. Because the two models differ in architecture and pretraining, the comparison evaluates overall performance without determining which differences contribute most to the results.
 
 
 % Example citation:
@@ -113,88 +104,81 @@ These studies are relevant to our project because they investigate how text repr
 
 \subsection{Dataset Description}
 
-We will be using the SMS Spam Collection dataset from UCI Machine Learning Repository, which contains a total of 5574 SMS messages. There is a single feature: a string containing the text of the 
-message, that belongs to one of two classes/labels (represented as strings): spam, or ham (legitimate messages). There are 747 spam messages and 4827 ham messages in total, or approximately 13.4% spam and 86.6% ham texts, which 
-we note is a class imbalance. 
-The dataset sources its SMS texts from a few different sources, such as the NUS SMS Corpus and Grumbletext (UK spam-reporting forum). This provides message diversity as the messages originate from different 
-populations (UK, Singapore, etc.), thus it is likely that there is more variety in texting styles. However, this dataset was created more than a decade ago; new trends in texting slang or updated spam techinques may impact the effectiveness
-of training our models with this dataset.
-On the other hand, this dataset was created for SMS message classification and contains real unmodified messages, as well as containing no empty values, making it suitable for our usage.
+% [Describe the dataset source, size, features, labels, and data types.
+% Discuss class balance, missing values, noise, and other relevant
+% characteristics. Explain why the dataset is suitable for your task.]
 
-We will be using the SMS Spam Collection dataset from UCI Machine Learning Repository, which contains a total of 5574 SMS messages. There is a single feature: a string containing the text of the 
-message, that belongs to one of two classes/labels (represented as strings): spam, or ham (legitimate messages). There are 747 spam messages and 4827 ham messages in total, or approximately 13.4% spam and 86.6% ham texts, which 
-we note is a class imbalance. 
-The dataset sources its SMS texts from a few different sources, such as the NUS SMS Corpus and Grumbletext (UK spam-reporting forum). This provides message diversity as the messages originate from different 
-populations (UK, Singapore, etc.), thus it is likely that there is more variety in texting styles. However, this dataset was created more than a decade ago; new trends in texting slang or updated spam techinques may impact the effectiveness
-of training our models with this dataset.
-On the other hand, this dataset was created for SMS message classification and contains real unmodified messages, as well as containing no empty values, making it suitable for our usage.
+We will use the Super SMS Dataset, which contains a single feature: a SMS message represented as a string, belonging to a numerically represented class: 1 for spam text, 0 for 
+ham (legitimate messages).
+\begin{table}[htbp]
+  \centering \small
+  \caption{size of the dataset and the percentage of spam, ham messages}
+  \label{tab:params}
+  \begin{tabular}{lrrr}
+    \toprule
+    Dataset & Spam SMS percentage & Ham SMS percentage & Total SMS Quantity \\
+    \midrule
+    Super SMS Dataset & $39\%$ & $61\%$ & $67010$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+While there is a small class imbalance, this dataset is one of the largest publicly available SMS spam datasets as of 2024, and contains over 20k spam texts.
+Compared to other datasets (which have less than 1000 spam messages) \cite{10431737}, a larger quantity of spam texts allows us to improve the model's ability to 
+recognize patterns, and provides more diversity in writing style, structure, vocabulary, and other conventions.
 
 \subsection{Data Preprocessing}
 
-First, we need to remove entries that are duplicate or empty SMS messages. We can then format the messages by removing leading and trailing whitespace. Although normalization 
-usually includes removing special characters or converting the text content to lowercase, these elements may potentially be meaningful and modifying the content may negatively affect
-model training: ham and spam texts may follow separate 
-writing mechanics, with different preferences for punctuation, capitalization, or using special characters; spam messages may contain URLs or phone numbers. As such, we keep
-text normalization minimal.
-For the BiLSTM model, we will use the texts from the training set and tokenize the individual characters of the SMS content, and build a vocabulary by assigning a numerical index for each unique character. The tokens 
-that are not in the vocabulary (which exist only in validation or testing set) will be assigned an index for unknown tokens. 
-We will use a pretrained subword tokenizer for DistilBERT, which can split a word into smaller parts. Similarily, we tokenize the messages from the training set.
+% [Describe reproducible cleaning and formatting steps, including
+% filtering, normalization, tokenization, resizing, encoding, or
+% augmentation as appropriate.]
 
-We will define the maximum content length and add padding to the input as needed (to ensure consistent message length), as well as (for DistilBERT) add an attention mask to sperate the padding from the actual 
-content. We then encode the labels by converting them into binary representations.
-
-First, we need to remove entries that are duplicate or empty SMS messages. We can then format the messages by removing leading and trailing whitespace. Although normalization 
-usually includes removing special characters or converting the text content to lowercase, these elements may potentially be meaningful and modifying the content may negatively affect
-model training: ham and spam texts may follow separate 
-writing mechanics, with different preferences for punctuation, capitalization, or using special characters; spam messages may contain URLs or phone numbers. As such, we keep
-text normalization minimal.
+First, we need to remove entries that are duplicate or empty SMS messages, and remove leading and trailing whitespace. Although we could remove special characters, or convert
+the text to lowercase, modifying the content may negatively affect model training: ham and spam texts follow separate writing mechanics, with differences in how
+punctuation, capitalization, informal speech, or special characters is used. Many spam messages contain URLs or phone numbers. As such, we keep text normalization minimal.
 For the BiLSTM model, we will use the texts from the training set and tokenize the individual characters of the SMS content, and build a vocabulary by assigning a numerical index for each unique character. The tokens 
 that are not in the vocabulary (which exist only in validation or testing set) will be assigned an index for unknown tokens. 
 There is a pretrained subword tokenizer for DistilBERT that we will use, which can divide a word into smaller parts. Similarily, we tokenize the messages from the training set.
 
-We will define the maximum content length and add padding to the input as needed (to ensure consistent message length), as well as (for DistilBERT) add an attention mask to sperate the padding from the actual 
-content. We then encode the labels by converting them into binary representations.
+We will define the maximum content length and add padding to the input as needed (to ensure consistent message length). We then encode the labels by converting them into binary representations, 0 for ham, 1 for spam.
 
 \subsection{Training, Validation, and Test Splits}
 
-We will use 60\% of the dataset for training, 20\% for validation, and 20\% for testing. As the two classes are imbalanced, we will use stratified sampling to ensure the spam to ham 
-ratio is preserved across all three sets, while keeping the original class distribution since under-sampling greatly reduces the quantity of ham data, and oversampling does not 
-introduce new information, and we wish to avoid duplicated messages; we may consider applying weights to the classes. Hence, we have 449 spam, 3346 ham messages for the training set and 149 spam, 
-1114 ham messages for the validation and testing sets. We require the sets to be identical for the DistilBERT and 
-BiLSTM models; as such, we will use a fixed seed so 
-that the data splits are reproducible. We will train both models with the training set, use the validation set for hyperparameter tuning and model comparison, and use the test set 
-for the final evaluation of our chosen model. To prevent data leakage, the tokenization and vocabulary construction will be fitted with solely the training set, and we will group 
-similar messages together into one set to minimize new vocabulary from the validation and test sets leaking into the training set.
+% [Explain how the data will be split, including split proportions
+% and how data leakage will be prevented.]
 
-
-We will use 60\% of the dataset for training, 20\% for validation, and 20\% for testing. As the two classes are imbalanced, we will use stratified sampling to ensure the spam to ham 
-ratio is preservered across all three sets, while keeping the original class distribution since undersampling greatly reduces the quantity of ham data, and oversampling does not 
-introduce new information and we wish to avoid duplicated messages; we may consider applying weights to the classes. Hence, we have 449 spam, 3346 ham messages for the training set and 149 spam, 
-1114 ham messages for validation and testing sets. We require the sets to be identical for the DistilBERT and 
+We will use 60% of the dataset for training, 20% for validation, and 20% for testing. As the two classes are imbalanced, we will use stratified sampling to ensure the spam to ham 
+ratio is preservered across all three sets. We require the sets to be identical for the DistilBERT and 
 BiLSTM models, as such we will use a fixed seed so 
 that the data splits are reproducible. We will train both models with the training set, use the validation set for hyperparameter tuning and model comparison, and use the test set 
 for the final evaluation of our chosen model. To prevent data leakage, the tokenization and vocabulary construction will be fitted with solely the training set, and we will group 
 similar messages together into one set to minimize new vocabulary from the validation and test sets leaking into the training set.
 
 
-\subsection{Exploratory Data Analysis}
+% \subsection{Exploratory Data Analysis}
 
-% [Describe important patterns, distributions, examples, or challenges discovered during data exploration. Add plots or tables if useful.]
+% % [Describe important patterns, distributions, examples, or challenges
+% % discovered during data exploration. Add plots or tables if useful.]
 
-There are no empty messages, however there are 684 duplicated messages (none which have conflicting labels). The shortest messages are ham, such as "Ok" (and similar affirmations). On the hand, the longest messages are also ham.
-There are some formatting inconsistencies (such as whitespace), and there are URLs, phone numbers, as well as special characters, the first two being noticebly spam classed. On average, spam messages contain more words than ham, as well, 14.19% of spam messages contain URLs while 0.041% of ham does.
+% There are no empty messages, however there are 684 duplicated messages (none which have conflicting labels). The shortest messages are ham, such as "Ok" (and similar affirmations). On the hand, the longest messages are also ham.
+% There are some formatting inconsistencies (such as whitespace), and there are URLs, phone numbers, as well as special characters, the first two being noticebly spam classed. On average, spam messages contain more words than ham, as well, 14.19% of spam messages contain URLs while 0.041% of ham does.
+
+
 
 % ============================================================
 \section{Model Architecture}
 \label{sec:model}
 
-We compare two classifiers that read the same input and are trained on the same dataset. The first is a bidirectional LSTM (Section \ref{sec:lstm}) and the second is a Transformer encoder built off of DistilBERT model (Section \ref{sec:transformer}). Because everything except the model is shared, differences in results come from the architecture choices. 
+We compare two classifiers that read the same input and are trained on the same dataset. The first is a bidirectional LSTM (Section \ref{sec:lstm}) and the second is a Transformer encoder built off of DistilBERT model (Section \ref{sec:transformer}). Because everything except the model is shared, difference in results come from the architecture choices. 
 
 \subsection{Bidirectional LSTM}
 \label{sec:lstm}
 
+\subsubsection{Model Overview}
+Spam detection is treated as a binary classification of a sequence of characters to spam or ham. The input is a sequence of characters. The model reads an SMS one character at a time and output the probability that it is a spam. Our first model is a bidirectional LSTM.
+
 \paragraph{Why this architecture.}
-We use characters rather than words as input so that we do not lose information that signals spam, such as capital letters (in the Super SMS dataset, 36\% of spam messages contain an all capital word, versus 8\% of ham), phone numbers, and links. A word level model would replace any word it has not seen in training with a single "unknown'' token, and about 80\% of the URLs in our test split never appear in the training split. 
+We use characters rather than words as input so that we do not lose information that signals spam, such as capital letters (in the Super SMS dataset, 36\% of spam messages contain an all capital word, versus 8\% of ham), phone numbers, and links. A word level model would replace any word it has not seen in training with a single ``unknown'' token, and about 80\% of the URLs in our test split never appear in the training split. 
 
 Character input makes the sequences long, so we use an LSTM. Unlike a regular RNN, which tends to forget the start of a long sequence, an LSTM can remember information over hundreds of steps. Lastly, an LSTM remembers best what it read last, but spam cues can appear at both the start and end of a message. A bidirectional LSTM addresses this by reading the message twice, once forwards and once backwards, so that neither end is forgotten. 
 
@@ -209,7 +193,7 @@ The model has four parts, shown in Figure \ref{fig:lstm}.
 
 \textbf{(4) Classifier: } dropout ($p = 0.3$), a linear layer from 256 to 1, and a sigmoid give $\hat{y} = P(\text{spam})$. Table~\ref{tab:params} lists the learned parameters of each part.
 
-\begin{table}[H]
+\begin{table}[htbp]
   \centering \small
   \caption{Learned parameters of the BiLSTM, split into weights and biases.}
   \label{tab:params}
@@ -226,104 +210,24 @@ The model has four parts, shown in Figure \ref{fig:lstm}.
   \end{tabular}
 \end{table}
 
+\subsubsection{Input and Output}
+The input is the raw message as a sequence of character indices. Apart from the data checks in Section 3, the text is not modified. Case, digits, punctuation, and URLs are kept, and messages are not truncated. Duplicates are detected case sensitively, so messages that differ only in capitalization are kept as separate examples. Because the LSTM handles any length, each message is read in full. Padding within a batch is skipped by packing sequences by length. The output is $\hat{y} \in (0, 1)$, a message is labelled  spam if $\hat{y} \geq 0.5$, a threshold we may tune on the validation set. 
+
+\subsubsection{Training Strategy}
+We do a 60/20/20 train/validation/test split and uses binary cross entropy loss, weighting spam by $N_\text{ham}/N_\text{spam} \approx 1.6$ because spam is only 39\% of the data. As a preliminary plan, we minimize the loss with the Adam optimizer [9] (learning rate 0.001, batch size 64) for up to 20 epochs. After each epoch we compute the F1 score on the validation set and stop once it stops improving. Dropout and early stopping help prevent overfitting. Since most messages are not spam, we evaluate with precision, recall, and F1 score on the spam class instead of accuracy.
+
 \subsection{DistilBERT Transformer}
 \label{sec:transformer}
 
-\paragraph{Why this architecture.}
-DistilBERT is a natural contrast to the character-level BiLSTM. The BiLSTM is trained from scratch and must from the Super SMS training split alone. DistilBERT starts from a pretrained language model, so it already encodes general knowledge that can be transferred to SMS spam detection through fine-tuning. This is useful because the spam and ham classes share many ordinary words, and the discriminative signal often depends on short phrases, URLs, or phone numbers, rather than on a single character pattern.
-
-The word embedded tokenizer also changes how out of vocabulary strings are handled. A word level model would map unseen words to a single unknown token, but DistilBERT splits unseen URLs, phone numbers, and misspellings into subword pieces. This is important because many URLs in the test split do not appear in training. The trade-off is that the preliminary model uses the uncased DistilBERT tokenizer, which lowercases text and therefore discards capitalization, losing a spam feature. We therefore treat the uncased tokens as a preliminary choice and will compare against a cased variant if validation results show that capitalization matters. Unlike the BiLSTM, DistilBERT's self-attention can directly relate features at the start and end of a message without reading the sequence twice.
-
-\subsubsection{Architecture Components}
-The model has four parts: tokenization and input encoding, embeddings, the Transformer encoder, and the classification head \cite{huggingface_distilbert}.
-
-\textbf{(1) Tokenization and input encoding:} The raw SMS is tokenized with the DistilBERT word tokenizer. We use the \texttt{distilbert-base-uncased} vocabulary of 30{,}522 tokens as the preliminary choice. Each message is converted to %vocab_size comes from the distilbertconfig section of the huggingface distilbert documentation 
-\[
-\texttt{[CLS]},\, t_1,\, t_2,\, \dots,\, t_n,\, \texttt{[SEP]},
-\]
-where \texttt{[CLS]} is the pooled classification token and \texttt{[SEP]} marks the end. The tokenizer returns token IDs and an attention mask. DistilBERT does not use token-type embeddings, so segment IDs are not needed. Sequences are padded dynamically within each batch, and the attention mask prevents padding tokens from affecting self-attention. The maximum position embedding is 512 tokens; messages longer than 512 word tokens are truncated.%max_position_embeddings comes from the huggingface DistilBERT documentation
-
-\textbf{(2) Embeddings:} each token ID is mapped to a learned 768-dimensional token embedding. A learned position embedding of the same size is added, giving the input representation %default dim is 768 from huggingface distillBERT documentation
-\[
-x_i = E_{\text{token}}[t_i] + E_{\text{pos}}[i] \in \mathbb{R}^{768}.
-\]
-The embedding matrix has \(30{,}522 \times 768\) parameters, and the position matrix has \(512 \times 768\) parameters.%embedding matrix =  (vocab_size x dim), position matrix = (max_position_embeddings x dim)
-
-\textbf{(3) Transformer encoder:} The embedded sequence passes through 6 Transformer layers. Each layer uses multi-head self-attention with 12 attention heads, so each head has dimension \(768/12 = 64\). For each head, %n_layers is the Transformer layers, n_heads is the attention heads per layer
-\[
-\mathrm{Attention}(Q,K,V)
-=
-\mathrm{softmax}\left(\frac{QK^\top}{\sqrt{64}}\right)V.
-\]
-The attention output is followed by a residual connection and layer normalization. Each layer then applies a position-wise feed-forward network
-\[
-768 \rightarrow 3072 \rightarrow 768
-\]
-with a GELU activation, another residual connection, and layer normalization. The final hidden state is %The default activation is gelu, from huggingface distilbert documetnation
-\[
-H = [h_{\texttt{[CLS]}}, h_1, \dots, h_n, h_{\texttt{[SEP]}}]
-\in \mathbb{R}^{(n+2)\times 768}.
-\]
-
-\textbf{(4) Classification head:} We use the \texttt{DistilBertForSequenceClassification} architecture from Hugging Face \cite{huggingface_distilbert}. The final hidden state of the \texttt{[CLS]} token, \(h_{\texttt{[CLS]}} \in \mathbb{R}^{768}\), is passed through a pre-classifier linear layer \(768 \to 768\), with ReLU activation, dropout regularization with \(p=0.2\), and a final linear layer \(768 \to 2\). The two logits are converted with softmax to 
-% Since DistilBERT does not have the pooling layer BERT has, so it ouputs the raw hidden states of the transformer model, so we need to add extra prediction layers after the final transformer layer. The pre-classification layer projects the hidden states and applies the ReLU activation, before the classification layer compresses it into the 2 classes, spam or ham.
-% Dropout regularization randomly sets activation values to 0, p=0.2 is 20% activations are dropped it has an ensemble effect, and prevents neurons always relying on others neurons
-\[
-\hat{y} = P(\text{spam}) \in (0,1).
-\]
-
-\begin{table}[H]
-  \centering \small
-  \caption{Learned parameters of the DistilBERT classifier, split into weights and biases. The preliminary checkpoint is \texttt{distilbert-base-uncased} with a two-label sequence-classification head.}
-  \label{tab:distilbert_params}
-  \begin{tabular}{lrrr}
-    \toprule
-    Component & Weights & Biases & Total \\
-    \midrule
-    (1) Token embedding (\(30{,}522 \times 768\)) & 23{,}440{,}896 & 0 & 23{,}440{,}896 \\ % vocab_size x dim
-    (1) Position embedding (\(512 \times 768\)) & 393{,}216 & 0 & 393{,}216 \\ %max_position_embeddings x dim
-    (2) Transformer encoder, 6 layers & 42{,}476{,}544 & 50{,}688 & 42{,}527{,}232 \\
-    (4) Pre-classifier (\(768 \to 768\)) & 589{,}824 & 768 & 590{,}592 \\ %dim x dim
-    (4) Classifier (\(768 \to 2\)) & 1{,}536 & 2 & 1{,}538 \\ % dim x 2
-    \midrule
-    Total & 66{,}902{,}016 & 51{,}458 & 66{,}953{,}474 \\
-    \bottomrule
-  \end{tabular}
-\end{table}
-
-\subsection{Input and Output}
-The input is the raw message. Apart from the data checks in Section 3, the text is not modified. Case, digits, punctuation, and URLs are kept, and messages are not truncated. Duplicates are detected case sensitively, so messages that differ only in capitalization are kept as separate examples. 
-
-\paragraph{BiLSTM.}
-For the BiLSTM we represent the sequence as character indices, Furthermore, because the LSTM handles any length, each message is read in full. Padding within a batch is skipped by packing sequences by length.  
-
-\paragraph{DistilBERT.}
-DistilBERT reads word tokens, the uncased tokenizer lowercases the token sequence. Because the uncased tokenizer lowercases, different case duplicates become identical token sequences. 
-
-\paragraph{Output.} 
-The output is $\hat{y} \in (0, 1)$, a message is labelled  spam if $\hat{y} \geq 0.5$, a threshold we may tune on the validation set.
-
-\subsection{Training Strategy}
-For both models we use the same training strategy for equivalent comparison. We do a 60/20/20 train/validation/test split and use binary cross entropy loss, weighing spam by $N_\text{ham}/N_\text{spam} \approx 1.6$ because spam is only 39\% of the data. As a preliminary plan, we minimize the loss with the Adam optimizer \cite{kingma2015adam} (learning rate 0.001, batch size 64) for up to 20 epochs. After each epoch we compute the F1 score on the validation set and stop once it stops improving. Dropout and early stopping help prevent overfitting. Since most messages are not spam, we evaluate with precision, recall, and F1 score on the spam class instead of accuracy.
 
 % ============================================================
 \section{Model Architecture Figure}
 
 \begin{figure}[H]
     \centering
-    \begin{subfigure}{0.40\textwidth}
-        \centering
-        \includegraphics[width=1\textwidth]{Diagram/LSTM Architecture-2.png}
-        \caption{The character-level BiLSTM. A forward and a backward LSTM read the embedded characters, and their outlined final states are concatenated and classified as spam or ham.}
-        \label{fig:lstm}
-    \end{subfigure}
-    \hfill
-    \begin{subfigure}{0.50\textwidth}
-        \centering
-        \includegraphics[width=1\textwidth]{Diagram/DistilBERT Architecture-2.png}
-        \caption{The DistilBERT Transformer. An encoder only Transformer read the sequence of embedded tokens, and their prediction logits are classified as spam or ham.}
-        \label{fig:dstlbert}
-    \end{subfigure}
+    \includegraphics[width=\linewidth, trim={83 78 99 63}, clip]{Diagram/LSTM Architecture.png}
+    \caption{The character level BiLSTM on the first message of the Super SMS dataset. Each character is embedded and read by a forward LSTM (blue, left to right) and a backward LSTM (orange, right to left). Only the two highlighted final states are kept: $\protect\overrightarrow{h}_{93}$ has just read the link at the end and $\protect\overleftarrow{h}_1$ has just read the opening. Together they form $z$, which is mapped to the spam probability (0.97 is illustrative).}
+    \label{fig:lstm}
 \end{figure}
 
 
@@ -333,7 +237,8 @@ For both models we use the same training strategy for equivalent comparison. We 
 
 \subsection{Data Collection}
 
-% [Discuss dataset consent, privacy, sensitive information, licensing, representation, and possible collection biases.]
+% [Discuss dataset consent, privacy, sensitive information, licensing,
+% representation, and possible collection biases.]
 Our dataset combines data from different sources such as volunteers, other public datasets, and Twitter \cite{10431737}; it is unclear what the consent policy was for the sources and 
 whether the policy applies after the data is copied into the Super SMS dataset. In particular, data could have been collected from Twitter without the user's consent. As well, the ham
 texts are snipets from personal conversations that may contain sensitive info.
@@ -343,34 +248,28 @@ as their vernecular and writing style is different, such as flagging the spellin
 There are also flaws in the dataset's classification. The dataset labels all promotional messages and unknown URLs as spam. However, a user may have voluntarily signed up to receive promotional 
 news, or the URL could be a legitimate link to a local business, which affects how certain groups of people are represented in the data.
 
-\subsection{Bias and Fairness}
+% \subsection{Bias and Fairness}
 
-%[Consider whether the data or model could disadvantage particular groups or systematically produce unequal errors.]
+% [Consider whether the data or model could disadvantage particular
+% groups or systematically produce unequal errors.]
 
-Our dataset is not representative of all demographics and geographic regions, as a large part of the data is collected from Singaporian university students or internet users based in the UK (as mentioned in 
-section 3.1). Thus, the 
-model will be biased towards the communication and writing style that is prevalent in the ham messages, resulting in incorrect classification if a ham text does not follow those writing conventions. For example, if
-most of the dataset ham messages contained slang, abbreviated words, exclamation marks, and lowercase writing, the model could misidentify ham texts for people who prefered to use precise grammar
-and correct writing structure in their texts. Additionally, people who have English as their second language may make more grammar or spelling mistakes, which can get flagged as spam. The model can also only identify
-messages with certain accuracy if the text is written in pure English (since the dataset only includes texts written in English).
+\subsection{Model Use and Misuse}
 
-The imbalances in classes can also potentially cause bias. Since there are far more ham messages than spam in the dataset, meaning that ham messages appear much more than spam during model training, the model
-may become biased towards ham messages and be more likely to predict spam texts as ham. 
+% [Explain beneficial applications, misuse scenarios, limitations,
+% and the consequences of incorrect predictions.]
 
-\subsection{Potential Benefits and Harms}
+ Our model can help people identify spam messages and reduce their risk of falling victim to scams. However, the model can incorrectly classify a ham text (false positive); health alerts, appointment
+ reminders, and other formal texts may be identified as spam. 
 
-% [Explain beneficial applications, misuse scenarios, limitations, and the consequences of incorrect predictions.]
+The model can also be misused. A spammer may use the model to test their spam messages, or analyze the classification patterns to determine ways to avoid detection. This inadverdently helps 
+them improve the quality of their spam messages and makes it more difficult to detect spam. As well, the model can be modified to collect people's messages without their consent or knowledge.
 
-There are many different ways where a malicious user may attempt to gain access to people's personal information, such as through fraud or phishing. By developing a model to detect spam messages, this project can 
-help people identify and filter out incoming spam messages, and reduce their risk of falling victim to scams. However, if the model incorrectly classifies a ham text as spam (false positive), then the person will
-unknowingly miss a message that could be important, such as follow up information about a job interview from a new number. On the other hand, false negatives pose the risk of exposing the person to harmful spam 
-messages. 
+% \subsection{Mitigation Strategies}
 
-\subsection{Mitigation Strategies}
+% % [Describe practical steps to reduce risks, such as data filtering,
+% % privacy protection, subgroup evaluation, transparency, or human review.]
 
-%[Describe practical steps to reduce risks, such as data filtering, privacy protection, subgroup evaluation, transparency, or human review.]
-
-redact identifying and sensitive info such as names and phone numbers. evaluate subgroups separately, with test set running once at the very end.
+% redact identifying and sensitive info such as names and phone numbers. evaluate subgroups separately, with test set running once at the very end.
 
 % ============================================================
 
@@ -382,7 +281,7 @@ commitments are shown in Table~\ref{tab:work_div}. All team
 members will collaborate on experimental planning, evaluation
 criteria, and comparison of the two models.
 
-\begin{table}[H]
+\begin{table}[!ht]
     \centering
     \caption{Team responsibilities and estimated weekly time commitments.}
     \label{tab:work_div}
@@ -406,12 +305,12 @@ criteria, and comparison of the two models.
         and ethical considerations &
         3 & 5 & 5 & 3 \\
 
-        Mustafa &
-        DistilBERT implementation and architecture documentation &
-        2 & 6 & 5 & 3 \\
-
         Yoyo &
         BiLSTM implementation and architecture documentation &
+        2 & 6 & 5 & 3 \\
+
+        Mustafa &
+        DistilBERT implementation and architecture documentation &
         2 & 6 & 5 & 3 \\
         \bottomrule
     \end{tabularx}
@@ -421,22 +320,47 @@ criteria, and comparison of the two models.
     \textit{Note: Values represent estimated hours per week and should
     be adjusted to reflect each member's expected workload.}
 \end{table}
-
 All members will jointly plan the experiments and agree on evaluation
 metrics. Dataset preparation must be completed before the final model
-comparison. Mustafa and Yoyo will implement and test their models in
+comparison. Yoyo and Mustafa will implement and test their models in
 parallel, while Angela and Miranda prepare the relevant report sections.
 Final result analysis and report revisions depend on both models being
 evaluated under consistent conditions. The team will review progress
-regularly and adjust tasks if delays or workload conflicts arise. 
+regularly and adjust tasks if delays or workload conflicts arise.
 
 % ============================================================
 % References
 % Create a file named references.bib and add your sources there.
-\newpage
+
 \bibliographystyle{plainnat}
-\nocite{*}
-\bibliography{references}
+\section*{References}
+\medskip
+{\small
+[1] Chesnes DAD, M., I, B. A., \& BE Director, T. R. A. (2025, April 14). \textit{Top text scams of 2024}. Federal Trade Commission. https://www.ftc.gov/news-events/data-visualizations/data-spotlight/2025/04/top-text-scams-2024
+
+\medskip
+[2] Almeida, T. A., Hidalgo, J. M. G., \& Yamakami, A. (2011). Contributions to the study of SMS spam filtering. \textit{Proceedings of the 11th ACM Symposium on Document Engineering}, 259–262. https://doi.org/10.1145/2034691.2034742
+
+\medskip
+[3] Xia, T., Chen, X., Wang, J., \& Qiu, F. (2023). A hybrid model with new word weighting for fast filtering spam short texts. \textit{Sensors}, \textit{23}(21), 8975. https://doi.org/10.3390/s23218975
+
+\medskip
+[4] Ilyasa, S. N., \& Khadidos, A. O. (2024). Optimized SMS Spam Detection Using SVM-DistilBERT and Voting Classifier: A Comparative Study on the Impact of Lemmatization. \textit{International Journal of Advanced Computer Science and Applications}, \textit{15}(11). https://doi.org/10.14569/IJACSA.2024.01511129
+
+\medskip
+[5] Sanh, V., Debut, L., Julien, C., \& Wolf, T. (2019). \textit{DistilBERT, a distilled version of BERT: Smaller, faster, cheaper and lighter}. arXiv.Org. https://doi.org/10.48550/arXiv.1910.01108
+
+\medskip
+[6] Abayomi‐Alli, O., Misra, S., \& Abayomi‐Alli, A. (2022). A deep learning method for automatic SMS SPAM classification: Performance of learning algorithms on indigenous dataset. \textit{Concurrency and Computation: Practice and Experience}, \textit{34}(17), e6989. https://doi.org/10.1002/cpe.6989
+
+\medskip
+[7] Schuster, M., \& Paliwal, K. K. (1997). Bidirectional recurrent neural networks. \textit{IEEE Transactions on Signal Processing}, \textit{45}(11), 2673–2681. https://doi.org/10.1109/78.650093
+
+\medskip
+[8] Ababneh, A., \& Bani Younes, M. (2026). ML-Based SMS messaging spam detection: Impacts of text feature extraction techniques. \textit{Journal of Cybersecurity and Privacy}, \textit{6}(4), 125. https://doi.org/10.3390/jcp6040125
+
+\medskip
+[9] Kingma, D. P. \& Ba, J. (2015). Adam: A method for stochastic optimization. \textit{Proceedings of the 3rd International Conference on Learning Representations (ICLR)}. https://doi.org/10.48550/arXiv.1412.6980
 
 \end{document}
 ```
