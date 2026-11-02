@@ -274,17 +274,17 @@ We use the same 60/20/20 train/validation/test split as the BiLSTM so that diffe
 
 \begin{figure}[htbp]
     \centering
-    \begin{subfigure}{0.58\textwidth}
+    \begin{subfigure}{0.45\textwidth}
         \centering
-        \includegraphics[height=5cm, trim={83 78 99 63}, clip]{Diagram/LSTM Architecture-2.png}
+        \includegraphics[width=1\textwidth]{Diagram/LSTM Architecture-2.png}
         \caption{The character-level BiLSTM. A forward and a backward LSTM read the embedded characters, and their outlined final states are concatenated and classified as spam or ham.}
         \label{fig:lstm}
     \end{subfigure}
     \hfill
-    \begin{subfigure}{0.38\textwidth}
+    \begin{subfigure}{0.50\textwidth}
         \centering
-        \includegraphics[height=5cm]{Diagram/DistillBERT Architecture.png}
-        \caption{The DistilBERT model architecture and components, and transformer layer overview. DistilBERT }
+        \includegraphics[width=1\textwidth]{Diagram/DistillBERT Architecture.png}
+        \caption{The DistilBERT Transformer. An encoder only Transformer read a sequence of embedded tokens, and their prediction logits are classified as spam or ham.}
         \label{fig:dstlbert}
     \end{subfigure}
 \end{figure}
