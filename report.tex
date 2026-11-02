@@ -204,21 +204,21 @@ DistilBERT is a natural contrast to the character-level BiLSTM. The BiLSTM is tr
 The word embedded tokenizer also changes how out of vocabulary strings are handled. A word level model would map unseen words to a single unknown token, but DistilBERT splits unseen URLs, phone numbers, and misspellings into subword pieces. This is important because many URLs in the test split do not appear in training. The trade-off is that the preliminary model uses the uncased DistilBERT tokenizer, which lowercases text and therefore discards capitalization, losing a spam feature. We therefore treat the uncased tokens as a preliminary choice and will compare against a cased variant if validation results show that capitalization matters. Unlike the BiLSTM, DistilBERT's self-attention can directly relate features at the start and end of a message without reading the sequence twice.
 
 \subsubsection{Architecture Components}
-The model has four parts: tokenization and input encoding, embeddings, the Transformer encoder, and the classification head.
+The model has four parts: tokenization and input encoding, embeddings, the Transformer encoder, and the classification head \cite{huggingface_distilbert}.
 
-\textbf{(1) Tokenization and input encoding:} the raw SMS is tokenized with the DistilBERT word tokenizer. We use the \texttt{distilbert-base-uncased} vocabulary of 30{,}522 tokens as the preliminary choice. Each message is converted to
+\textbf{(1) Tokenization and input encoding:} The raw SMS is tokenized with the DistilBERT word tokenizer. We use the \texttt{distilbert-base-uncased} vocabulary of 30{,}522 tokens as the preliminary choice. Each message is converted to %vocab_size comes from the distilbertconfig section of the huggingface distilbert documentation 
 \[
 \texttt{[CLS]},\, t_1,\, t_2,\, \dots,\, t_n,\, \texttt{[SEP]},
 \]
-where \texttt{[CLS]} is the pooled classification token and \texttt{[SEP]} marks the end. The tokenizer returns token IDs and an attention mask. DistilBERT does not use token-type embeddings, so segment IDs are not needed. Sequences are padded dynamically within each batch, and the attention mask prevents padding tokens from affecting self-attention. The maximum position embedding is 512 tokens; messages longer than 512 word tokens are truncated, and we will report how many examples are affected. SMS messages are usually much shorter than this limit.
+where \texttt{[CLS]} is the pooled classification token and \texttt{[SEP]} marks the end. The tokenizer returns token IDs and an attention mask. DistilBERT does not use token-type embeddings, so segment IDs are not needed. Sequences are padded dynamically within each batch, and the attention mask prevents padding tokens from affecting self-attention. The maximum position embedding is 512 tokens; messages longer than 512 word tokens are truncated.%max_position_embeddings comes from the huggingface DistilBERT documentation
 
-\textbf{(2) Embeddings:} each token ID is mapped to a learned 768-dimensional token embedding. A learned position embedding of the same size is added, giving the input representation
+\textbf{(2) Embeddings:} each token ID is mapped to a learned 768-dimensional token embedding. A learned position embedding of the same size is added, giving the input representation %default dim is 768 from huggingface distillBERT documentation
 \[
 x_i = E_{\text{token}}[t_i] + E_{\text{pos}}[i] \in \mathbb{R}^{768}.
 \]
-The embedding matrix has \(30{,}522 \times 768\) parameters, and the position matrix has \(512 \times 768\) parameters.
+The embedding matrix has \(30{,}522 \times 768\) parameters, and the position matrix has \(512 \times 768\) parameters.%embedding matrix =  (vocab_size x dim), position matrix = (max_position_embeddings x dim)
 
-\textbf{(3) Transformer encoder:} the embedded sequence passes through 6 Transformer layers. Each layer uses multi-head self-attention with 12 attention heads, so each head has dimension \(768/12 = 64\). For each head,
+\textbf{(3) Transformer encoder:} The embedded sequence passes through 6 Transformer layers. Each layer uses multi-head self-attention with 12 attention heads, so each head has dimension \(768/12 = 64\). For each head, %n_layers is the Transformer layers, n_heads is the attention heads per layer
 \[
 \mathrm{Attention}(Q,K,V)
 =
@@ -228,17 +228,18 @@ The attention output is followed by a residual connection and layer normalizatio
 \[
 768 \rightarrow 3072 \rightarrow 768
 \]
-with a GELU activation, another residual connection, and layer normalization. The final hidden state is
+with a GELU activation, another residual connection, and layer normalization. The final hidden state is %The default activation is gelu, from huggingface distilbert documetnation
 \[
 H = [h_{\texttt{[CLS]}}, h_1, \dots, h_n, h_{\texttt{[SEP]}}]
 \in \mathbb{R}^{(n+2)\times 768}.
 \]
 
-\textbf{(4) Classification head:} we use the \texttt{DistilBertForSequenceClassification} architecture from Hugging Face \cite{huggingface_distilbert}. The final hidden state of the \texttt{[CLS]} token, \(h_{\texttt{[CLS]}} \in \mathbb{R}^{768}\), is passed through a pre-classifier linear layer \(768 \to 768\), a ReLU activation, dropout with \(p=0.2\), and a final linear layer \(768 \to 2\). The two logits are converted with softmax to
+\textbf{(4) Classification head:} We use the \texttt{DistilBertForSequenceClassification} architecture from Hugging Face \cite{huggingface_distilbert}. The final hidden state of the \texttt{[CLS]} token, \(h_{\texttt{[CLS]}} \in \mathbb{R}^{768}\), is passed through a pre-classifier linear layer \(768 \to 768\), with ReLU activation, dropout regularization with \(p=0.2\), and a final linear layer \(768 \to 2\). The two logits are converted with softmax to 
+% Since DistilBERT does not have the pooling layer BERT has, so it ouputs the raw hidden states of the transformer model, so we need to add extra prediction layers after the final transformer layer. The pre-classification layer projects the hidden states and applies the ReLU activation, before the classification layer compresses it into the 2 classes, spam or ham.
+% Dropout regularization randomly sets activation values to 0, p=0.2 is 20% activations are dropped it has an ensemble effect, and prevents neurons always relying on others neurons
 \[
 \hat{y} = P(\text{spam}) \in (0,1).
 \]
-A message is labelled spam if \(\hat{y} \geq 0.5\); this threshold may be tuned on the validation set. Table~\ref{tab:distilbert_params} lists the learned parameters of each part.
 
 \begin{table}[htbp]
   \centering \small
@@ -248,11 +249,11 @@ A message is labelled spam if \(\hat{y} \geq 0.5\); this threshold may be tuned 
     \toprule
     Component & Weights & Biases & Total \\
     \midrule
-    (1) Token embedding (\(30{,}522 \times 768\)) & 23{,}440{,}896 & 0 & 23{,}440{,}896 \\
-    (1) Position embedding (\(512 \times 768\)) & 393{,}216 & 0 & 393{,}216 \\
+    (1) Token embedding (\(30{,}522 \times 768\)) & 23{,}440{,}896 & 0 & 23{,}440{,}896 \\ % vocab_size x dim
+    (1) Position embedding (\(512 \times 768\)) & 393{,}216 & 0 & 393{,}216 \\ %max_position_embeddings x dim
     (2) Transformer encoder, 6 layers & 42{,}476{,}544 & 50{,}688 & 42{,}527{,}232 \\
-    (4) Pre-classifier (\(768 \to 768\)) & 589{,}824 & 768 & 590{,}592 \\
-    (4) Classifier (\(768 \to 2\)) & 1{,}536 & 2 & 1{,}538 \\
+    (4) Pre-classifier (\(768 \to 768\)) & 589{,}824 & 768 & 590{,}592 \\ %dim x dim
+    (4) Classifier (\(768 \to 2\)) & 1{,}536 & 2 & 1{,}538 \\ % dim x 2
     \midrule
     Total & 66{,}902{,}016 & 51{,}458 & 66{,}953{,}474 \\
     \bottomrule
@@ -279,7 +280,7 @@ For both models we use the same training strategy for equivalent comparison. We 
 
 \begin{figure}[H]
     \centering
-    \begin{subfigure}{0.45\textwidth}
+    \begin{subfigure}{0.40\textwidth}
         \centering
         \includegraphics[width=1\textwidth]{Diagram/LSTM Architecture-2.png}
         \caption{The character-level BiLSTM. A forward and a backward LSTM read the embedded characters, and their outlined final states are concatenated and classified as spam or ham.}
@@ -288,8 +289,8 @@ For both models we use the same training strategy for equivalent comparison. We 
     \hfill
     \begin{subfigure}{0.50\textwidth}
         \centering
-        \includegraphics[width=1\textwidth]{Diagram/DistillBERT Architecture.png}
-        \caption{The DistilBERT Transformer. An encoder only Transformer read a sequence of embedded tokens, and their prediction logits are classified as spam or ham.}
+        \includegraphics[width=1\textwidth]{Diagram/DistilBERT Architecture-2.png}
+        \caption{The DistilBERT Transformer. An encoder only Transformer read the sequence of embedded tokens, and their prediction logits are classified as spam or ham.}
         \label{fig:dstlbert}
     \end{subfigure}
 \end{figure}
