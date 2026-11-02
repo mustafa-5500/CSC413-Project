@@ -123,7 +123,7 @@ ham (legitimate messages).
     \toprule
     Dataset & Spam SMS percentage & Ham SMS percentage & Total SMS Quantity \\
     \midrule
-    Super SMS Dataset & $39\%$ & $61\%$ & $67010$ \\
+    Super SMS Dataset & $39\%$ & $61\%$ & $67008$ \\
     \bottomrule
   \end{tabular}
 \end{table}
@@ -153,10 +153,26 @@ for the final evaluation of our chosen model. To prevent data leakage, the token
 similar messages together into one set to minimize new vocabulary from the validation and test sets leaking into the training set.
 
 
-% \subsection{Exploratory Data Analysis}
+\subsection{Exploratory Data Analysis}
 
 % [Describe important patterns, distributions, examples, or challenges
 % discovered during data exploration. Add plots or tables if useful.]
+We now look at the messages to look for characteristics of interest. There are 0 empty or whitespace-only messages and there are 22 duplicate 
+messages (which do not have conflicting labels). As such, we are able to use 99.9671$\%$ of the dataset. \\
+In general, spam messages are longer than ham ones, with 136 being the median length of a spam text, while 50 is the median for ham. Additionally, 
+half of the total of ham texts have a length under 50 characters.\\
+
+As we mentioned in section 3.2, we will have minimal normalization, due to features such as non-ASCII characters, which are present in 1142 messages. URLs are predominantly 
+used in spam texts as it is present in 29.9$\%$ of spam compared to $0.2\%$ for ham. Verbs that incite a call-to-ation (like 'call', 'offers', 'free', 'click') or currency symbols are more commonly found in spam texts, at 25.8$\%$ against 2.9$\%$ for ham.
+On the other side, legitimate texts use more question marks, with ham at 29.2$\%$ to 1.9$\%$ for spam; laughter tokens (such as "lol", "haha", "hehe", "omg" are alost exculsively found in ham messages, and exclamation marks are used
+more often in ham texts than spam.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\linewidth]{Diagram/dataset-figure.jpg}
+    \caption{Prevalence of each feature in the ham and spam classes, as a percentage of the messages \cite{salman2024investigating}.}
+    \label{fig:dstlbert}
+\end{figure}
 
 % There are no empty messages, however there are 684 duplicated messages (none which have conflicting labels). The shortest messages are ham, such as "Ok" (and similar affirmations). On the hand, the longest messages are also ham.
 % There are some formatting inconsistencies (such as whitespace), and there are URLs, phone numbers, as well as special characters, the first two being noticebly spam classed. On average, spam messages contain more words than ham, as well, 14.19% of spam messages contain URLs while 0.041% of ham does.
