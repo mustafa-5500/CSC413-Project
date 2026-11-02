@@ -145,7 +145,7 @@ We will define the maximum content length and add padding to the input as needed
 
 \subsection{Training, Validation, and Test Splits}
 
-We will use 60% of the dataset for training, 20% for validation, and 20% for testing. As the two classes are imbalanced, we will use stratified sampling to ensure the spam to ham 
+We will use $60\%$ of the dataset for training, $20\%$ for validation, and $20\%$ for testing. As the two classes are imbalanced, we will use stratified sampling to ensure the spam to ham 
 ratio is preservered across all three sets. We require the sets to be identical for the DistilBERT and 
 BiLSTM models, as such we will use a fixed seed so 
 that the data splits are reproducible. We will train both models with the training set, use the validation set for hyperparameter tuning and model comparison, and use the test set 
