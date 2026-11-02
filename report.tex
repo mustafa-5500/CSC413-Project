@@ -178,7 +178,7 @@ The model has four parts, shown in Figure \ref{fig:lstm}.
 
 \textbf{(4) Classifier: } dropout ($p = 0.3$), a linear layer from 256 to 1, and a sigmoid give $\hat{y} = P(\text{spam})$. Table~\ref{tab:params} lists the learned parameters of each part.
 
-\begin{table}[htbp]
+\begin{table}[H]
   \centering \small
   \caption{Learned parameters of the BiLSTM, split into weights and biases.}
   \label{tab:params}
@@ -241,7 +241,7 @@ H = [h_{\texttt{[CLS]}}, h_1, \dots, h_n, h_{\texttt{[SEP]}}]
 \hat{y} = P(\text{spam}) \in (0,1).
 \]
 
-\begin{table}[htbp]
+\begin{table}[H]
   \centering \small
   \caption{Learned parameters of the DistilBERT classifier, split into weights and biases. The preliminary checkpoint is \texttt{distilbert-base-uncased} with a two-label sequence-classification head.}
   \label{tab:distilbert_params}
