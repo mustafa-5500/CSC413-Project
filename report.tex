@@ -32,7 +32,7 @@
   Miranda Wang \\
   University of Toronto\\
   mirand.wang@mail.utoronto.ca
- \And
+  \And
   Mustafa Faheem \\
   University of Toronto\\
   mustafa.faheem@mail.utoronto.ca
@@ -60,9 +60,7 @@
 % 5. How you will evaluate the model.
 % 6. Why the results could be useful or meaningful.
 
-As digital technology advances, text messaging has become a common way for people to communicate, but it has also given scammers more opportunities to reach potential victims. SMS spam messages can lead to phishing, identity theft, and financial loss, making effective spam detection increasingly important. In this project, we compare two deep learning models for SMS spam detection: a pretrained DistilBERT Transformer fine-tuned using transfer learning and a Bidirectional Long Short-Term Memory (BiLSTM) network trained from scratch. 
-
-
+As digital technology advances, text messaging has become a common means of communication, but it has also created more opportunities for scammers to reach potential victims. This project investigates SMS spam detection by comparing two deep learning approaches: a pretrained DistilBERT Transformer fine-tuned through transfer learning and a Bidirectional Long Short-Term Memory (BiLSTM) network trained from scratch. We will use the Super SMS Dataset, which contains approximately 67,000 messages labeled as spam or legitimate (ham). The BiLSTM will process messages at the character level, while DistilBERT will use pretrained subword tokenization to capture contextual relationships within messages. Both models will be trained and evaluated using identical data splits to ensure a fair comparison. Their performance will be assessed using precision, recall, and F1 score for the spam class. Our goal is to determine whether DistilBERT offers a performance advantage over BiLSTM for SMS spam classification.
 
 \end{abstract}
 
@@ -184,7 +182,6 @@ We compare two classifiers that read the same input and are trained on the same 
 \subsection{Bidirectional LSTM}
 \label{sec:lstm}
 
-\paragraph{Why this architecture.}
 We use characters rather than words as input so that we do not lose information that signals spam, such as capital letters (in the Super SMS dataset, 36\% of spam messages contain an all capital word, versus 8\% of ham), phone numbers, and links. A word level model would replace any word it has not seen in training with a single "unknown'' token, and about 80\% of the URLs in our test split never appear in the training split. 
 
 Character input makes the sequences long, so we use an LSTM. Unlike a regular RNN, which tends to forget the start of a long sequence, an LSTM can remember information over hundreds of steps. Lastly, an LSTM remembers best what it read last, but spam cues can appear at both the start and end of a message. A bidirectional LSTM addresses this by reading the message twice, once forwards and once backwards, so that neither end is forgotten. 
@@ -220,7 +217,6 @@ The model has four parts, shown in Figure \ref{fig:lstm}.
 \subsection{DistilBERT Transformer}
 \label{sec:transformer}
 
-\paragraph{Why this architecture.}
 DistilBERT is a natural contrast to the character-level BiLSTM. The BiLSTM is trained from scratch and must from the Super SMS training split alone. DistilBERT starts from a pretrained language model, so it already encodes general knowledge that can be transferred to SMS spam detection through fine-tuning. This is useful because the spam and ham classes share many ordinary words, and the discriminative signal often depends on short phrases, URLs, or phone numbers, rather than on a single character pattern.
 
 The word embedded tokenizer also changes how out of vocabulary strings are handled. A word level model would map unseen words to a single unknown token, but DistilBERT splits unseen URLs, phone numbers, and misspellings into subword pieces. This is important because many URLs in the test split do not appear in training. The trade-off is that the preliminary model uses the uncased DistilBERT tokenizer, which lowercases text and therefore discards capitalization, losing a spam feature. We therefore treat the uncased tokens as a preliminary choice and will compare against a cased variant if validation results show that capitalization matters. Unlike the BiLSTM, DistilBERT's self-attention can directly relate features at the start and end of a message without reading the sequence twice.
@@ -285,14 +281,11 @@ H = [h_{\texttt{[CLS]}}, h_1, \dots, h_n, h_{\texttt{[SEP]}}]
 \subsection{Input and Output}
 The input is the raw message. Apart from the data checks in Section 3, the text is not modified. Case, digits, punctuation, and URLs are kept, and messages are not truncated. Duplicates are detected case sensitively, so messages that differ only in capitalization are kept as separate examples. 
 
-\paragraph{BiLSTM.}
-For the BiLSTM we represent the sequence as character indices, Furthermore, because the LSTM handles any length, each message is read in full. Padding within a batch is skipped by packing sequences by length.  
+\textbf{BiLSTM:} For the BiLSTM we represent the sequence as character indices, Furthermore, because the LSTM handles any length, each message is read in full. Padding within a batch is skipped by packing sequences by length.  
 
-\paragraph{DistilBERT.}
-DistilBERT reads word tokens, the uncased tokenizer lowercases the token sequence. Because the uncased tokenizer lowercases, different case duplicates become identical token sequences. 
+\textbf{DistilBERT:} DistilBERT reads word tokens, the uncased tokenizer lowercases the token sequence. Because the uncased tokenizer lowercases, different case duplicates become identical token sequences. 
 
-\paragraph{Output.} 
-The output is $\hat{y} \in (0, 1)$, a message is labelled  spam if $\hat{y} \geq 0.5$, a threshold we may tune on the validation set.
+\textbf{Output:} The output is $\hat{y} \in (0, 1)$, a message is labelled  spam if $\hat{y} \geq 0.5$, a threshold we may tune on the validation set.
 
 \subsection{Training Strategy}
 For both models we use the same training strategy for equivalent comparison. We do a 60/20/20 train/validation/test split and use binary cross entropy loss, weighing spam by $N_\text{ham}/N_\text{spam} \approx 1.6$ because spam is only 39\% of the data. As a preliminary plan, we minimize the loss with the Adam optimizer \cite{kingma2015adam} (learning rate 0.001, batch size 64) for up to 20 epochs. After each epoch we compute the F1 score on the validation set and stop once it stops improving. Dropout and early stopping help prevent overfitting. Since most messages are not spam, we evaluate with precision, recall, and F1 score on the spam class instead of accuracy.
@@ -368,8 +361,8 @@ criteria, and comparison of the two models.
         \textbf{Dec. 2--8} \\
         \midrule
         Angela &
-        Literature research, abstract, Introduction, Background,
-        Related Work, and report revisions &
+        Literature research, abstract, introduction, background,
+        related work, and report revisions &
         6 & 3 & 2 & 5 \\
 
         Miranda &
