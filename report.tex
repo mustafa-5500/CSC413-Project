@@ -19,6 +19,8 @@
 \usepackage{enumitem}
 \usepackage{array}
 \usepackage{tabularx}
+\usepackage{subcaption}
+
 % Project title and authors
 \title{CSC413 Project Proposal: Comparative Analysis of DistilBERT and BiLSTM for SMS Spam Detection}
 
@@ -270,18 +272,21 @@ We use the same 60/20/20 train/validation/test split as the BiLSTM so that diffe
 % ============================================================
 \section{Model Architecture Figure}
 
-\begin{figure}[H]
+\begin{figure}[htbp]
     \centering
-    \includegraphics[width=0.48\linewidth]{Diagram/LSTM Architecture-2.png}
-    \caption{The character-level BiLSTM. A forward and a backward LSTM read the embedded characters, and their outlined final states are concatenated and classified as spam or ham.}
-    \label{fig:lstm}
-\end{figure}
-
-\begin{figure}[H]
-    \centering
-    \includegraphics[height=10cm]{Diagram/DistillBERT Architecture.png}
-    \caption{The DistilBERT model architecture and components, and transformer layer overview.}
-    \label{fig:dstlbert}
+    \begin{subfigure}{0.58\textwidth}
+        \centering
+        \includegraphics[height=5cm, trim={83 78 99 63}, clip]{Diagram/LSTM Architecture-2.png}
+        \caption{The character-level BiLSTM. A forward and a backward LSTM read the embedded characters, and their outlined final states are concatenated and classified as spam or ham.}
+        \label{fig:lstm}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}{0.38\textwidth}
+        \centering
+        \includegraphics[height=5cm]{Diagram/DistillBERT Architecture.png}
+        \caption{The DistilBERT model architecture and components, and transformer layer overview. DistilBERT }
+        \label{fig:dstlbert}
+    \end{subfigure}
 \end{figure}
 
 
