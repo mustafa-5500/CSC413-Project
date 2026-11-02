@@ -195,19 +195,13 @@ The model has four parts, shown in Figure \ref{fig:lstm}.
   \end{tabular}
 \end{table}
 
-\subsubsection{Input and Output}
-The input is the raw message as a sequence of character indices. Apart from the data checks in Section 3, the text is not modified. Case, digits, punctuation, and URLs are kept, and messages are not truncated. Duplicates are detected case sensitively, so messages that differ only in capitalization are kept as separate examples. Because the LSTM handles any length, each message is read in full. Padding within a batch is skipped by packing sequences by length. The output is $\hat{y} \in (0, 1)$, a message is labelled  spam if $\hat{y} \geq 0.5$, a threshold we may tune on the validation set. 
-
-\subsubsection{Training Strategy}
-We do a 60/20/20 train/validation/test split and uses binary cross entropy loss, weighting spam by $N_\text{ham}/N_\text{spam} \approx 1.6$ because spam is only 39\% of the data. As a preliminary plan, we minimize the loss with the Adam optimizer \cite{kingma2015adam} (learning rate 0.001, batch size 64) for up to 20 epochs. After each epoch we compute the F1 score on the validation set and stop once it stops improving. Dropout and early stopping help prevent overfitting. Since most messages are not spam, we evaluate with precision, recall, and F1 score on the spam class instead of accuracy.
-
 \subsection{DistilBERT Transformer}
 \label{sec:transformer}
 
 \paragraph{Why this architecture.}
-DistilBERT is a natural contrast to the character-level BiLSTM. The BiLSTM is trained from scratch and must learn character patterns, capitalization cues, and long-range dependencies from the Super SMS training split alone. DistilBERT starts from a pretrained language model, so it already encodes general lexical and syntactic knowledge that can be transferred to SMS spam detection through fine-tuning. This is useful because the spam and ham classes share many ordinary words, and the discriminative signal often depends on short phrases, URLs, phone numbers, and unusual token combinations rather than on a single character pattern.
+DistilBERT is a natural contrast to the character-level BiLSTM. The BiLSTM is trained from scratch and must from the Super SMS training split alone. DistilBERT starts from a pretrained language model, so it already encodes general knowledge that can be transferred to SMS spam detection through fine-tuning. This is useful because the spam and ham classes share many ordinary words, and the discriminative signal often depends on short phrases, URLs, or phone numbers, rather than on a single character pattern.
 
-The word embedded tokenizer also changes how out of vocabulary strings are handled. A word level model would map unseen words to a single unknown token, but DistilBERT splits unseen URLs, phone numbers, and misspellings into subword pieces. This is important because many URLs in the test split do not appear in training. The trade-off is that the preliminary model uses the uncased DistilBERT checkpoint, which lowercases text and therefore discards capitalization. The BiLSTM explicitly keeps case because capitalization is a spam cue. We therefore treat the uncased checkpoint as a preliminary choice and will compare against a cased variant if validation results show that capitalization matters. Unlike the BiLSTM, DistilBERT's self-attention can directly relate cues at the start and end of a message without reading the sequence twice.
+The word embedded tokenizer also changes how out of vocabulary strings are handled. A word level model would map unseen words to a single unknown token, but DistilBERT splits unseen URLs, phone numbers, and misspellings into subword pieces. This is important because many URLs in the test split do not appear in training. The trade-off is that the preliminary model uses the uncased DistilBERT tokenizer, which lowercases text and therefore discards capitalization, losing a spam cue. We therefore treat the uncased checkpoint as a preliminary choice and will compare against a cased variant if validation results show that capitalization matters. Unlike the BiLSTM, DistilBERT's self-attention can directly relate cues at the start and end of a message without reading the sequence twice.
 
 \subsubsection{Architecture Components}
 The model has four parts: tokenization and input encoding, embeddings, the Transformer encoder, and the classification head.
@@ -265,13 +259,20 @@ A message is labelled spam if \(\hat{y} \geq 0.5\); this threshold may be tuned 
   \end{tabular}
 \end{table}
 
-\subsubsection{Input and Output}
-The input is the same raw SMS message used by the BiLSTM, but the representation is different: the BiLSTM reads characters, while DistilBERT reads WordPiece tokens. Case, digits, punctuation, and URLs are kept in the raw text, but the preliminary uncased tokenizer lowercases the token sequence. Messages are not manually cleaned beyond the shared data checks in Section~3. Duplicate detection is the same as in the BiLSTM section: duplicates are detected case sensitively, so messages that differ only in capitalization remain separate examples. Because the uncased tokenizer lowercases after duplicate detection, such examples can become identical token sequences; this is an accepted preliminary trade-off and a reason to test a cased checkpoint later.
+\subsection{Input and Output}
+The input is the raw message. Apart from the data checks in Section 3, the text is not modified. Case, digits, punctuation, and URLs are kept, and messages are not truncated. Duplicates are detected case sensitively, so messages that differ only in capitalization are kept as separate examples. 
 
-The input tensors are token IDs and an attention mask. Padding is handled by the attention mask rather than by sequence packing. The output is \(\hat{y} = P(\text{spam}) \in (0,1)\), obtained from a softmax over two logits. The predicted label is spam if \(\hat{y} \geq 0.5\), with the threshold tunable on the validation set.
+\paragraph{BiLSTM.}
+For the BiLSTM we represent the sequence as character indices, Furthermore, because the LSTM handles any length, each message is read in full. Padding within a batch is skipped by packing sequences by length.  
 
-\subsubsection{Training Strategy}
-We use the same 60/20/20 train/validation/test split as the BiLSTM so that differences in results come from the architecture and tokenization rather than from the data split. We fine-tune all DistilBERT parameters plus the classification head. As a preliminary plan, we minimize cross-entropy loss with the AdamW optimizer, learning rate \(2\times 10^{-5}\), batch size 32, weight decay \(0.01\), and up to 5 epochs. We use a linear warmup over the first 10\% of training steps and early stopping on validation F1 with patience 1--2 epochs. Dropout in the classification head is \(p=0.2\) by default; we may increase it to \(0.3\) if overfitting appears. Because spam is only 39\% of the data, we weight the spam class by \(N_\text{ham}/N_\text{spam} \approx 1.6\), matching the BiLSTM training strategy. We evaluate with precision, recall, and F1 score on the spam class rather than accuracy, and we tune the decision threshold on the validation set if it improves spam F1.
+\paragraph{DistilBERT.}
+DistilBERT reads word tokens, the uncased tokenizer lowercases the token sequence. Because the uncased tokenizer lowercases, different case duplicates become identical token sequences. 
+
+\paragraph{Output.} 
+The output is $\hat{y} \in (0, 1)$, a message is labelled  spam if $\hat{y} \geq 0.5$, a threshold we may tune on the validation set.
+
+\subsection{Training Strategy}
+For both models we use the same training strategy for equivalent comparison. We do a 60/20/20 train/validation/test split and use binary cross entropy loss, weighing spam by $N_\text{ham}/N_\text{spam} \approx 1.6$ because spam is only 39\% of the data. As a preliminary plan, we minimize the loss with the Adam optimizer \cite{kingma2015adam} (learning rate 0.001, batch size 64) for up to 20 epochs. After each epoch we compute the F1 score on the validation set and stop once it stops improving. Dropout and early stopping help prevent overfitting. Since most messages are not spam, we evaluate with precision, recall, and F1 score on the spam class instead of accuracy.
 
 % ============================================================
 \section{Model Architecture Figure}
