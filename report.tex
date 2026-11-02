@@ -154,9 +154,6 @@ We compare two classifiers that read the same input and are trained on the same 
 \subsection{Bidirectional LSTM}
 \label{sec:lstm}
 
-\subsubsection{Model Overview}
-Spam detection is treated as a binary classification of a sequence of characters to spam or ham. The input is a sequence of characters. The model reads an SMS one character at a time and output the probability that it is a spam. Our first model is a bidirectional LSTM.
-
 \paragraph{Why this architecture.}
 We use characters rather than words as input so that we do not lose information that signals spam, such as capital letters (in the Super SMS dataset, 36\% of spam messages contain an all capital word, versus 8\% of ham), phone numbers, and links. A word level model would replace any word it has not seen in training with a single ``unknown'' token, and about 80\% of the URLs in our test split never appear in the training split. 
 
@@ -198,9 +195,6 @@ We do a 60/20/20 train/validation/test split and uses binary cross entropy loss,
 
 \subsection{DistilBERT Transformer}
 \label{sec:transformer}
-
-\subsubsection{Model Overview}
-DistilBERT is a distilled Transformer-based language model trained from BERT \cite{sanh2019distilbert}. It keeps BERT's general pretrained language knowledge but uses 6 Transformer layers instead of 12, reducing compute and inference cost while still providing a strong pretrained initialization for classification. We treat spam detection as binary classification of an SMS message and fine-tune a DistilBERT encoder with a sequence-classification head. The model reads the same raw SMS message as the BiLSTM, but represents it as a sequence of word tokens rather than characters. The output is the probability that the message is spam.
 
 \paragraph{Why this architecture.}
 DistilBERT is a natural contrast to the character-level BiLSTM. The BiLSTM is trained from scratch and must learn character patterns, capitalization cues, and long-range dependencies from the Super SMS training split alone. DistilBERT starts from a pretrained language model, so it already encodes general lexical and syntactic knowledge that can be transferred to SMS spam detection through fine-tuning. This is useful because the spam and ham classes share many ordinary words, and the discriminative signal often depends on short phrases, URLs, phone numbers, and unusual token combinations rather than on a single character pattern.
@@ -276,8 +270,8 @@ We use the same 60/20/20 train/validation/test split as the BiLSTM so that diffe
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=\linewidth, trim={83 78 99 63}, clip]{Diagram/LSTM Architecture.png}
-    \caption{The character level BiLSTM on the first message of the Super SMS dataset. Each character is embedded and read by a forward LSTM (blue, left to right) and a backward LSTM (orange, right to left). Only the two highlighted final states are kept: $\protect\overrightarrow{h}_{93}$ has just read the link at the end and $\protect\overleftarrow{h}_1$ has just read the opening. Together they form $z$, which is mapped to the spam probability (0.97 is illustrative).}
+    \includegraphics[width=0.48\linewidth]{Diagram/LSTM Architecture-2.png}
+    \caption{The character-level BiLSTM. A forward and a backward LSTM read the embedded characters, and their outlined final states are concatenated and classified as spam or ham.}
     \label{fig:lstm}
 \end{figure}
 
