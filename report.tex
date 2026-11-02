@@ -121,6 +121,14 @@ populations (UK, Singapore, etc.), thus it is likely that there is more variety 
 of training our models with this dataset.
 On the other hand, this dataset was created for SMS message classification and contains real unmodified messages, as well as containing no empty values, making it suitable for our usage.
 
+We will be using the SMS Spam Collection dataset from UCI Machine Learning Repository, which contains a total of 5574 SMS messages. There is a single feature: a string containing the text of the 
+message, that belongs to one of two classes/labels (represented as strings): spam, or ham (legitimate messages). There are 747 spam messages and 4827 ham messages in total, or approximately 13.4% spam and 86.6% ham texts, which 
+we note is a class imbalance. 
+The dataset sources its SMS texts from a few different sources, such as the NUS SMS Corpus and Grumbletext (UK spam-reporting forum). This provides message diversity as the messages originate from different 
+populations (UK, Singapore, etc.), thus it is likely that there is more variety in texting styles. However, this dataset was created more than a decade ago; new trends in texting slang or updated spam techinques may impact the effectiveness
+of training our models with this dataset.
+On the other hand, this dataset was created for SMS message classification and contains real unmodified messages, as well as containing no empty values, making it suitable for our usage.
+
 \subsection{Data Preprocessing}
 
 First, we need to remove entries that are duplicate or empty SMS messages. We can then format the messages by removing leading and trailing whitespace. Although normalization 
@@ -131,6 +139,18 @@ text normalization minimal.
 For the BiLSTM model, we will use the texts from the training set and tokenize the individual characters of the SMS content, and build a vocabulary by assigning a numerical index for each unique character. The tokens 
 that are not in the vocabulary (which exist only in validation or testing set) will be assigned an index for unknown tokens. 
 We will use a pretrained subword tokenizer for DistilBERT, which can split a word into smaller parts. Similarily, we tokenize the messages from the training set.
+
+We will define the maximum content length and add padding to the input as needed (to ensure consistent message length), as well as (for DistilBERT) add an attention mask to sperate the padding from the actual 
+content. We then encode the labels by converting them into binary representations.
+
+First, we need to remove entries that are duplicate or empty SMS messages. We can then format the messages by removing leading and trailing whitespace. Although normalization 
+usually includes removing special characters or converting the text content to lowercase, these elements may potentially be meaningful and modifying the content may negatively affect
+model training: ham and spam texts may follow separate 
+writing mechanics, with different preferences for punctuation, capitalization, or using special characters; spam messages may contain URLs or phone numbers. As such, we keep
+text normalization minimal.
+For the BiLSTM model, we will use the texts from the training set and tokenize the individual characters of the SMS content, and build a vocabulary by assigning a numerical index for each unique character. The tokens 
+that are not in the vocabulary (which exist only in validation or testing set) will be assigned an index for unknown tokens. 
+There is a pretrained subword tokenizer for DistilBERT that we will use, which can divide a word into smaller parts. Similarily, we tokenize the messages from the training set.
 
 We will define the maximum content length and add padding to the input as needed (to ensure consistent message length), as well as (for DistilBERT) add an attention mask to sperate the padding from the actual 
 content. We then encode the labels by converting them into binary representations.
@@ -147,6 +167,16 @@ for the final evaluation of our chosen model. To prevent data leakage, the token
 similar messages together into one set to minimize new vocabulary from the validation and test sets leaking into the training set.
 
 
+We will use 60% of the dataset for training, 20% for validation, and 20% for testing. As the two classes are imbalanced, we will use stratified sampling to ensure the spam to ham 
+ratio is preservered across all three sets, while keeping the original class distribution since undersampling greatly reduces the quantity of ham data, and oversampling does not 
+introduce new information and we wish to avoid duplicated messages; we may consider applying weights to the classes. Hence, we have 449 spam, 3346 ham messages for the training set and 149 spam, 
+1114 ham messages for validation and testing sets. We require the sets to be identical for the DistilBERT and 
+BiLSTM models, as such we will use a fixed seed so 
+that the data splits are reproducible. We will train both models with the training set, use the validation set for hyperparameter tuning and model comparison, and use the test set 
+for the final evaluation of our chosen model. To prevent data leakage, the tokenization and vocabulary construction will be fitted with solely the training set, and we will group 
+similar messages together into one set to minimize new vocabulary from the validation and test sets leaking into the training set.
+
+
 \subsection{Exploratory Data Analysis}
 
 [Describe important patterns, distributions, examples, or challenges
@@ -154,6 +184,8 @@ discovered during data exploration. Add plots or tables if useful.]
 
 There are no empty messages, however there are 684 duplicated messages (none which have conflicting labels). The shortest messages are ham, such as "Ok" (and similar affirmations). On the hand, the longest messages are also ham.
 There are some formatting inconsistencies (such as whitespace), and there are URLs, phone numbers, as well as special characters, the first two being noticebly spam classed. On average, spam messages contain more words than ham, as well, 14.19% of spam messages contain URLs while 0.041% of ham does.
+
+% ============================================================
 \section{Model Architecture}
 \label{sec:model}
 
@@ -310,15 +342,32 @@ representation, and possible collection biases.]
 [Consider whether the data or model could disadvantage particular
 groups or systematically produce unequal errors.]
 
+Our dataset is not representative of all demographics and geographic regions, as a large part of the data is collected from Singaporian university students or internet users based in the UK (as mentioned in 
+section 3.1). Thus, the 
+model will be biased towards the communication and writing style that is prevalent in the ham messages, resulting in incorrect classification if a ham text does not follow those writing conventions. For example, if
+most of the dataset ham messages contained slang, abbreviated words, exclamation marks, and lowercase writing, the model could misidentify ham texts for people who prefered to use precise grammar
+and correct writing structure in their texts. Additionally, people who have English as their second language may make more grammar or spelling mistakes, which can get flagged as spam. The model can also only identify
+messages with certain accuracy if the text is written in pure English (since the dataset only includes texts written in English).
+
+The imbalances in classes can also potentially cause bias. Since there are far more ham messages than spam in the dataset, meaning that ham messages appear much more than spam during model training, the model
+may become biased towards ham messages and be more likely to predict spam texts as ham. 
+
 \subsection{Potential Benefits and Harms}
 
 [Explain beneficial applications, misuse scenarios, limitations,
 and the consequences of incorrect predictions.]
 
+There are many different ways where a malicious user may attempt to gain access to people's personal information, such as through fraud or phishing. By developing a model to detect spam messages, this project can 
+help people identify and filter out incoming spam messages, and reduce their risk of falling victim to scams. However, if the model incorrectly classifies a ham text as spam (false positive), then the person will
+unknowingly miss a message that could be important, such as follow up information about a job interview from a new number. On the other hand, false negatives pose the risk of exposing the person to harmful spam 
+messages. 
+
 \subsection{Mitigation Strategies}
 
 [Describe practical steps to reduce risks, such as data filtering,
 privacy protection, subgroup evaluation, transparency, or human review.]
+
+redact identifying and sensitive info such as names and phone numbers. evaluate subgroups separately, with test set running once at the very end.
 
 % ============================================================
 
