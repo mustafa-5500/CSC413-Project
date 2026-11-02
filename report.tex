@@ -113,7 +113,7 @@ These studies are relevant to our project because they investigate how text repr
 
 \subsection{Dataset Description}
 
-We will use the Super SMS Dataset, which contains a single feature: a SMS message represented as a string, belonging to a numerically represented class: 1 for spam text, 0 for 
+We will use the Super SMS Dataset \cite{salman2024investigating}, which contains a single feature: a SMS message represented as a string, belonging to a numerically represented class: 1 for spam text, 0 for 
 ham (legitimate messages).
 \begin{table}[htbp]
   \centering \small
@@ -129,7 +129,7 @@ ham (legitimate messages).
 \end{table}
 
 While there is a small class imbalance, this dataset is one of the largest publicly available SMS spam datasets as of 2024, and contains over 20k spam texts.
-Compared to other datasets (which have less than 1000 spam messages) \cite{10431737}, a larger quantity of spam texts allows us to improve the model's ability to 
+Compared to other datasets (which have less than 1000 spam messages), a larger quantity of spam texts allows us to improve the model's ability to 
 recognize patterns, and provides more diversity in writing style, structure, vocabulary, and other conventions.
 
 \subsection{Data Preprocessing}
@@ -308,7 +308,7 @@ For both models we use the same training strategy for equivalent comparison. We 
 
 \subsection{Data Collection and Privacy}
 
-Our dataset combines data from different sources such as volunteers, other public datasets, and Twitter \cite{10431737}; it is unclear what the consent policy was for the sources and 
+Our dataset combines data from different sources such as volunteers, other public datasets, and Twitter \cite{salman2024investigating}; it is unclear what the consent policy was for the sources and 
 whether the policy applies after the data is copied into the Super SMS dataset. In particular, data could have been collected from Twitter without the user's consent. As well, the ham
 texts are snipets from personal conversations that may contain sensitive info.
 Additionally, our dataset is not representative of all demographics and geographic regions. Thus the model may become biased againt people from other backgrounds
