@@ -32,7 +32,7 @@
   Miranda Wang \\
   University of Toronto\\
   mirand.wang@mail.utoronto.ca
- \And
+  \And
   Mustafa Faheem \\
   University of Toronto\\
   mustafa.faheem@mail.utoronto.ca
@@ -60,9 +60,7 @@
 % 5. How you will evaluate the model.
 % 6. Why the results could be useful or meaningful.
 
-As digital technology advances, text messaging has become a common way for people to communicate, but it has also given scammers more opportunities to reach potential victims. SMS spam messages can lead to phishing, identity theft, and financial loss, making effective spam detection increasingly important. In this project, we compare two deep learning models for SMS spam detection: a pretrained DistilBERT Transformer fine-tuned using transfer learning and a Bidirectional Long Short-Term Memory (BiLSTM) network trained from scratch. 
-
-
+As digital technology advances, text messaging has become a common means of communication, but it has also created more opportunities for scammers to reach potential victims. This project investigates SMS spam detection by comparing two deep learning approaches: a pretrained DistilBERT Transformer fine-tuned through transfer learning and a Bidirectional Long Short-Term Memory (BiLSTM) network trained from scratch. We will use the Super SMS Dataset, which contains approximately 67,000 messages labeled as spam or legitimate (ham). The BiLSTM will process messages at the character level, while DistilBERT will use pretrained subword tokenization to capture contextual relationships within messages. Both models will be trained and evaluated using identical data splits to ensure a fair comparison. Their performance will be assessed using precision, recall, and F1 score for the spam class. Our goal is to determine whether DistilBERT offers a performance advantage over BiLSTM for SMS spam classification.
 
 \end{abstract}
 
