@@ -23,17 +23,18 @@
 \title{CSC413 Project Proposal: Comparative Analysis of DistilBERT and BiLSTM for SMS Spam Detection}
 
 \author{
-  Yoyo Li \\
+  \And
+  Angela Min Jun Liang \\
   University of Toronto
   \And
   Miranda Wang \\
   University of Toronto
   \And
-  Angela Min Jun Liang \\
-  University of Toronto
- \And
  Mustafa Faheem \\
  University of Toronto
+   \And
+  Yoyo Li \\
+  University of Toronto
 }
 
 \raggedbottom
@@ -70,9 +71,9 @@ As digital technology advances, text messaging has become a common way for peopl
 % - What is your general approach?
 % - What are your main goals and expected contributions?
 
-SMS spam messages have become a significant concern because they can expose people to phishing, identity theft, and financial fraud. The U.S. Federal Trade Commission (FTC) reported that consumers lost \$470 million to text-message scams in 2024, more than five times the amount reported in 2020 \cite{chesnes2025top}. These scams often involve fake delivery updates, fraudulent job opportunities, or fake fraud alerts \cite{chesnes2025top}. Although these messages may seem convincing at first, they often aim to trick recipients into providing personal information or taking unsafe actions. Because text messages are often short and use informal language, abbreviations, and misspellings \cite{almeida2011contributions,xia2023hybrid}, spam detection systems that rely mainly on specific keywords can be less effective. Therefore, spam detection should consider word relationships and the message's overall context to distinguish spam from legitimate texts.
+SMS spam messages pose a significant threat due to their potential for phishing, identity theft, and financial fraud. The U.S. Federal Trade Commission (FTC) reported that consumers lost \$470 million to text-message scams in 2024, more than five times the amount reported in 2020 \cite{chesnes2025top}. Common scams include fake delivery updates, fraudulent job offers, and false fraud alerts \cite{chesnes2025top}. Because text messages are often short and use informal language, abbreviations, and misspellings \cite{almeida2011contributions,xia2023hybrid}, spam detection systems that rely mainly on specific keywords can be less effective. Therefore, spam detection should consider word relationships and the message's overall context to distinguish spam from legitimate texts.
 
-Machine learning offers a way to identify patterns in text and use them to distinguish spam from legitimate messages. Recent work has explored Transformer-based approaches to SMS spam detection \cite{ilyasa2024optimized}. DistilBERT, a smaller and more computationally efficient version of BERT built using knowledge distillation, is one such model \cite{sanh2019distilbert}. Ilyasa and Khadidos \cite{ilyasa2024optimized} investigated an approach combining DistilBERT-derived representations with a Support Vector Machine (SVM) and a voting classifier. Their work provides further motivation for investigating pretrained language representations for spam classification. Recurrent neural networks, including Bidirectional Long Short-Term Memory (BiLSTM) networks, have also been used for SMS spam classification \cite{abayomi2022deep}. These approaches provide a basis for comparing pretrained Transformer models with recurrent neural networks. Comparing them under consistent experimental conditions can help clarify their relative effectiveness for SMS spam detection.
+Machine learning offers a way to identify patterns in text and use them to distinguish spam from legitimate messages. Recent work has explored Transformer-based approaches to SMS spam detection \cite{ilyasa2024optimized}. DistilBERT, a smaller and more computationally efficient version of BERT built using knowledge distillation, is one such model \cite{sanh2019distilbert}. Ilyasa and Khadidos \cite{ilyasa2024optimized} investigated an approach combining DistilBERT-derived representations with a Support Vector Machine (SVM) and a voting classifier for SMS spam classification. Recurrent neural networks, including Bidirectional Long Short-Term Memory (BiLSTM) networks, have also been used for SMS spam classification \cite{abayomi2022deep}. These approaches provide a basis for comparing pretrained Transformer models with recurrent neural networks. Comparing them under consistent experimental conditions can help clarify their relative effectiveness for SMS spam detection.
 
 
 Our project aims to determine whether a DistilBERT-based Transformer encoder can classify SMS spam more effectively than BiLSTM. We will evaluate both models using identical training, validation, and test splits to support a fair comparison. We will measure performance using accuracy, F1-score, and area under the precision-recall curve (PR-AUC). Since these metrics capture different aspects of classification performance, they will help us assess whether DistilBERT offers a meaningful improvement over the BiLSTM baseline model.
@@ -92,11 +93,9 @@ Transfer learning is a machine learning approach in which knowledge acquired fro
 Long Short-Term Memory (LSTM) networks are a type of recurrent neural network designed to learn dependencies across sequential data. They use a cell state and gating mechanisms to control which information is retained, updated, or discarded as the sequence is processed. These mechanisms help LSTMs preserve relevant information over longer sequences than basic recurrent neural networks. A Bidirectional Long Short-Term Memory (BiLSTM) network extends this architecture by processing a sequence in both forward and backward directions \cite{schuster1997bidirectional}. The forward layer reads the message from the beginning to the end, while the backward layer processes it in reverse. Their outputs are combined to provide information from both preceding and following tokens. This can be useful for SMS classification because the interpretation of a word or phrase may depend on the surrounding message. Unlike DistilBERT, which uses self-attention to model relationships across tokens, a BiLSTM builds its sequence representations through recurrent processing.
 
 \subsection{Relevant Research}
-Recent research has explored various approaches to SMS spam detection, including pretrained Transformer models and recurrent neural networks. Ababneh and Bani Younes \cite{ababneh2026ml}, in \emph{ML-Based SMS Messaging Spam Detection: Impacts of Text Feature Extraction Techniques}, evaluated several text representation techniques, including TF-IDF, static word embeddings, contextual Transformer embeddings, and LSTM-based representations. The authors used the UCI SMS Spam Collection dataset alongside an additional dataset of previously unseen messages to assess model performance across data sources. Their study highlights the importance of text representation in SMS spam classification. Similarly, Ilyasa and Khadidos \cite{ilyasa2024optimized}, in \emph{Optimized SMS Spam Detection Using SVM-DistilBERT and Voting Classifier: A Comparative Study on the Impact of Lemmatization}, investigated an approach that combines DistilBERT-derived representations with a Support Vector Machine (SVM) and a voting classifier. They also examined the effects of lemmatization and hyperparameter optimization.
+Recent research has explored various approaches to SMS spam detection, including pretrained Transformer models and recurrent neural networks. Ababneh and Bani Younes \cite{ababneh2026ml} evaluated several text representation techniques, including TF-IDF, static word embeddings, contextual Transformer embeddings, and LSTM-based representations. The authors used the UCI SMS Spam Collection dataset alongside an additional dataset of previously unseen messages to assess model performance across data sources. Their study highlights the importance of text representation in SMS spam classification. Similarly, Ilyasa and Khadidos \cite{ilyasa2024optimized} investigated an approach that combines DistilBERT-derived representations with a Support Vector Machine (SVM) and a voting classifier. They also examined the effects of lemmatization and hyperparameter optimization. 
 
-These studies are relevant to our project because they investigate how text representations and pretrained Transformer models can be used for SMS spam detection. However, their approaches differ from ours. Ababneh and Bani Younes focused primarily on comparing text representation techniques and classification methods, while Ilyasa and Khadidos used DistilBERT representations with traditional machine learning classifiers. In contrast, our project fine-tunes DistilBERT directly for SMS spam classification and compares it with a BiLSTM trained from scratch. This comparison allows us to investigate the differences between using pretrained language representations and learning sequential patterns directly from labeled training data.
-
-Our project compares the performance of DistilBERT and BiLSTM for SMS spam detection rather than introducing a new model. Because the two models differ in architecture and pretraining, the comparison evaluates overall performance without determining which differences contribute most to the results.
+These studies are relevant to our project because they investigate how text representations and pretrained Transformer models can be used for SMS spam detection. However, their approaches differ from ours. Ababneh and Bani Younes focused primarily on comparing text representation techniques and classification methods, while Ilyasa and Khadidos used DistilBERT representations with traditional machine learning classifiers. In contrast, our project fine-tunes DistilBERT directly for SMS spam classification and compares it with a BiLSTM trained from scratch. This comparison allows us to investigate the differences between using pretrained language representations and learning sequential patterns directly from labeled training data. Our goal is to compare the performance of DistilBERT and BiLSTM for SMS spam detection rather than introducing a new model. Because the two models differ in architecture and pretraining, the comparison evaluates overall performance without determining which differences contribute most to the results.
 
 
 % Example citation:
@@ -340,8 +339,8 @@ criteria, and comparison of the two models.
         \textbf{Dec. 2--8} \\
         \midrule
         Angela &
-        Literature research, abstract, Introduction, Background,
-        Related Work, and report revisions &
+        Literature research, abstract, introduction, background,
+        related Work, and report revisions &
         6 & 3 & 2 & 5 \\
 
         Miranda &
@@ -349,12 +348,12 @@ criteria, and comparison of the two models.
         and ethical considerations &
         3 & 5 & 3 & 3 \\
 
-        Yoyo &
-        BiLSTM implementation and architecture documentation &
-        2 & 6 & 5 & 3 \\
-
         Mustafa &
         DistilBERT implementation and architecture documentation &
+        2 & 6 & 5 & 3 \\
+
+        Yoyo &
+        BiLSTM implementation and architecture documentation &
         2 & 6 & 5 & 3 \\
         \bottomrule
     \end{tabularx}
