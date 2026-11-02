@@ -159,7 +159,7 @@ We compare two classifiers that read the same input and are trained on the same 
 \label{sec:lstm}
 
 \paragraph{Why this architecture.}
-We use characters rather than words as input so that we do not lose information that signals spam, such as capital letters (in the Super SMS dataset, 36\% of spam messages contain an all capital word, versus 8\% of ham), phone numbers, and links. A word level model would replace any word it has not seen in training with a single ``unknown'' token, and about 80\% of the URLs in our test split never appear in the training split. 
+We use characters rather than words as input so that we do not lose information that signals spam, such as capital letters (in the Super SMS dataset, 36\% of spam messages contain an all capital word, versus 8\% of ham), phone numbers, and links. A word level model would replace any word it has not seen in training with a single "unknown'' token, and about 80\% of the URLs in our test split never appear in the training split. 
 
 Character input makes the sequences long, so we use an LSTM. Unlike a regular RNN, which tends to forget the start of a long sequence, an LSTM can remember information over hundreds of steps. Lastly, an LSTM remembers best what it read last, but spam cues can appear at both the start and end of a message. A bidirectional LSTM addresses this by reading the message twice, once forwards and once backwards, so that neither end is forgotten. 
 
@@ -272,7 +272,7 @@ We use the same 60/20/20 train/validation/test split as the BiLSTM so that diffe
 % ============================================================
 \section{Model Architecture Figure}
 
-\begin{figure}[htbp]
+\begin{figure}[H]
     \centering
     \begin{subfigure}{0.45\textwidth}
         \centering
