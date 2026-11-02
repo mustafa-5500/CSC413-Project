@@ -167,7 +167,7 @@ for the final evaluation of our chosen model. To prevent data leakage, the token
 similar messages together into one set to minimize new vocabulary from the validation and test sets leaking into the training set.
 
 
-We will use 60% of the dataset for training, 20% for validation, and 20% for testing. As the two classes are imbalanced, we will use stratified sampling to ensure the spam to ham 
+We will use 60\% of the dataset for training, 20\% for validation, and 20\% for testing. As the two classes are imbalanced, we will use stratified sampling to ensure the spam to ham 
 ratio is preservered across all three sets, while keeping the original class distribution since undersampling greatly reduces the quantity of ham data, and oversampling does not 
 introduce new information and we wish to avoid duplicated messages; we may consider applying weights to the classes. Hence, we have 449 spam, 3346 ham messages for the training set and 149 spam, 
 1114 ham messages for validation and testing sets. We require the sets to be identical for the DistilBERT and 
@@ -332,15 +332,21 @@ For both models we use the same training strategy for equivalent comparison. We 
 % ============================================================
 \section{Ethical Considerations}
 
-\subsection{Data Collection and Privacy}
+\subsection{Data Collection}
 
-[Discuss dataset consent, privacy, sensitive information, licensing,
-representation, and possible collection biases.]
+% [Discuss dataset consent, privacy, sensitive information, licensing, representation, and possible collection biases.]
+Our dataset combines data from different sources such as volunteers, other public datasets, and Twitter \cite{10431737}; it is unclear what the consent policy was for the sources and 
+whether the policy applies after the data is copied into the Super SMS dataset. In particular, data could have been collected from Twitter without the user's consent. As well, the ham
+texts are snipets from personal conversations that may contain sensitive info.
+Additionally, our dataset is not representative of all demographics and geographic regions. Thus the model may become biased againt people from other backgrounds
+as their vernecular and writing style is different, such as flagging the spelling or grammar mistakes from a user who is not fluent in English.
+
+There are also flaws in the dataset's classification. The dataset labels all promotional messages and unknown URLs as spam. However, a user may have voluntarily signed up to receive promotional 
+news, or the URL could be a legitimate link to a local business, which affects how certain groups of people are represented in the data.
 
 \subsection{Bias and Fairness}
 
-[Consider whether the data or model could disadvantage particular
-groups or systematically produce unequal errors.]
+%[Consider whether the data or model could disadvantage particular groups or systematically produce unequal errors.]
 
 Our dataset is not representative of all demographics and geographic regions, as a large part of the data is collected from Singaporian university students or internet users based in the UK (as mentioned in 
 section 3.1). Thus, the 
@@ -354,8 +360,7 @@ may become biased towards ham messages and be more likely to predict spam texts 
 
 \subsection{Potential Benefits and Harms}
 
-[Explain beneficial applications, misuse scenarios, limitations,
-and the consequences of incorrect predictions.]
+% [Explain beneficial applications, misuse scenarios, limitations, and the consequences of incorrect predictions.]
 
 There are many different ways where a malicious user may attempt to gain access to people's personal information, such as through fraud or phishing. By developing a model to detect spam messages, this project can 
 help people identify and filter out incoming spam messages, and reduce their risk of falling victim to scams. However, if the model incorrectly classifies a ham text as spam (false positive), then the person will
