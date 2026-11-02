@@ -113,47 +113,53 @@ These studies are relevant to our project because they investigate how text repr
 
 \subsection{Dataset Description}
 
-We will be using the SMS Spam Collection dataset from UCI Machine Learning Repository, which contains a total of 5574 SMS messages. There is a single feature: a string containing the text of the 
-message, that belongs to one of two classes/labels (represented as strings): spam, or ham (legitimate messages). There are 747 spam messages and 4827 ham messages in total, or approximately 13.4% spam and 86.6% ham texts, which 
-we note is a class imbalance. 
-The dataset sources its SMS texts from a few different sources, such as the NUS SMS Corpus and Grumbletext (UK spam-reporting forum). This provides message diversity as the messages originate from different 
-populations (UK, Singapore, etc.), thus it is likely that there is more variety in texting styles. However, this dataset was created more than a decade ago; new trends in texting slang or updated spam techinques may impact the effectiveness
-of training our models with this dataset.
-On the other hand, this dataset was created for SMS message classification and contains real unmodified messages, as well as containing no empty values, making it suitable for our usage.
+We will use the Super SMS Dataset, which contains a single feature: a SMS message represented as a string, belonging to a numerically represented class: 1 for spam text, 0 for 
+ham (legitimate messages).
+\begin{table}[htbp]
+  \centering \small
+  \caption{size of the dataset and the percentage of spam, ham messages}
+  \label{tab:params}
+  \begin{tabular}{lrrr}
+    \toprule
+    Dataset & Spam SMS percentage & Ham SMS percentage & Total SMS Quantity \\
+    \midrule
+    Super SMS Dataset & $39\%$ & $61\%$ & $67010$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+While there is a small class imbalance, this dataset is one of the largest publicly available SMS spam datasets as of 2024, and contains over 20k spam texts.
+Compared to other datasets (which have less than 1000 spam messages) \cite{10431737}, a larger quantity of spam texts allows us to improve the model's ability to 
+recognize patterns, and provides more diversity in writing style, structure, vocabulary, and other conventions.
 
 \subsection{Data Preprocessing}
 
-First, we need to remove entries that are duplicate or empty SMS messages. We can then format the messages by removing leading and trailing whitespace. Although normalization 
-usually includes removing special characters or converting the text content to lowercase, these elements may potentially be meaningful and modifying the content may negatively affect
-model training: ham and spam texts may follow separate 
-writing mechanics, with different preferences for punctuation, capitalization, or using special characters; spam messages may contain URLs or phone numbers. As such, we keep
-text normalization minimal.
+First, we need to remove entries that are duplicate or empty SMS messages, and remove leading and trailing whitespace. Although we could remove special characters, or convert
+the text to lowercase, modifying the content may negatively affect model training: ham and spam texts follow separate writing mechanics, with differences in how
+punctuation, capitalization, informal speech, or special characters is used. Many spam messages contain URLs or phone numbers. As such, we keep text normalization minimal.
 For the BiLSTM model, we will use the texts from the training set and tokenize the individual characters of the SMS content, and build a vocabulary by assigning a numerical index for each unique character. The tokens 
 that are not in the vocabulary (which exist only in validation or testing set) will be assigned an index for unknown tokens. 
-We will use a pretrained subword tokenizer for DistilBERT, which can split a word into smaller parts. Similarily, we tokenize the messages from the training set.
+There is a pretrained subword tokenizer for DistilBERT that we will use, which can divide a word into smaller parts. Similarily, we tokenize the messages from the training set.
 
-We will define the maximum content length and add padding to the input as needed (to ensure consistent message length), as well as (for DistilBERT) add an attention mask to sperate the padding from the actual 
-content. We then encode the labels by converting them into binary representations.
+We will define the maximum content length and add padding to the input as needed (to ensure consistent message length). We then encode the labels by converting them into binary representations, 0 for ham, 1 for spam.
 
 \subsection{Training, Validation, and Test Splits}
 
-We will use 60\% of the dataset for training, 20\% for validation, and 20\% for testing. As the two classes are imbalanced, we will use stratified sampling to ensure the spam to ham 
-ratio is preserved across all three sets, while keeping the original class distribution since under-sampling greatly reduces the quantity of ham data, and oversampling does not 
-introduce new information, and we wish to avoid duplicated messages; we may consider applying weights to the classes. Hence, we have 449 spam, 3346 ham messages for the training set and 149 spam, 
-1114 ham messages for the validation and testing sets. We require the sets to be identical for the DistilBERT and 
-BiLSTM models; as such, we will use a fixed seed so 
+We will use 60% of the dataset for training, 20% for validation, and 20% for testing. As the two classes are imbalanced, we will use stratified sampling to ensure the spam to ham 
+ratio is preservered across all three sets. We require the sets to be identical for the DistilBERT and 
+BiLSTM models, as such we will use a fixed seed so 
 that the data splits are reproducible. We will train both models with the training set, use the validation set for hyperparameter tuning and model comparison, and use the test set 
 for the final evaluation of our chosen model. To prevent data leakage, the tokenization and vocabulary construction will be fitted with solely the training set, and we will group 
 similar messages together into one set to minimize new vocabulary from the validation and test sets leaking into the training set.
 
 
-\subsection{Exploratory Data Analysis}
+% \subsection{Exploratory Data Analysis}
 
-[Describe important patterns, distributions, examples, or challenges
-discovered during data exploration. Add plots or tables if useful.]
+% [Describe important patterns, distributions, examples, or challenges
+% discovered during data exploration. Add plots or tables if useful.]
 
-There are no empty messages, however there are 684 duplicated messages (none which have conflicting labels). The shortest messages are ham, such as "Ok" (and similar affirmations). On the hand, the longest messages are also ham.
-There are some formatting inconsistencies (such as whitespace), and there are URLs, phone numbers, as well as special characters, the first two being noticebly spam classed. On average, spam messages contain more words than ham, as well, 14.19% of spam messages contain URLs while 0.041% of ham does.
+% There are no empty messages, however there are 684 duplicated messages (none which have conflicting labels). The shortest messages are ham, such as "Ok" (and similar affirmations). On the hand, the longest messages are also ham.
+% There are some formatting inconsistencies (such as whitespace), and there are URLs, phone numbers, as well as special characters, the first two being noticebly spam classed. On average, spam messages contain more words than ham, as well, 14.19% of spam messages contain URLs while 0.041% of ham does.
 \section{Model Architecture}
 \label{sec:model}
 
@@ -302,23 +308,24 @@ For both models we use the same training strategy for equivalent comparison. We 
 
 \subsection{Data Collection and Privacy}
 
-[Discuss dataset consent, privacy, sensitive information, licensing,
-representation, and possible collection biases.]
+Our dataset combines data from different sources such as volunteers, other public datasets, and Twitter \cite{10431737}; it is unclear what the consent policy was for the sources and 
+whether the policy applies after the data is copied into the Super SMS dataset. In particular, data could have been collected from Twitter without the user's consent. As well, the ham
+texts are snipets from personal conversations that may contain sensitive info.
+Additionally, our dataset is not representative of all demographics and geographic regions. Thus the model may become biased againt people from other backgrounds
+as their vernecular and writing style is different, such as flagging the spelling or grammar mistakes from a user who is not fluent in English.
 
-\subsection{Bias and Fairness}
+There are also flaws in the dataset's classification. The dataset labels all promotional messages and unknown URLs as spam. However, a user may have voluntarily signed up to receive promotional 
+news, or the URL could be a legitimate link to a local business, which affects how certain groups of people are represented in the data.
 
-[Consider whether the data or model could disadvantage particular
-groups or systematically produce unequal errors.]
 
-\subsection{Potential Benefits and Harms}
+\subsection{Model Use and Misuse}
 
-[Explain beneficial applications, misuse scenarios, limitations,
-and the consequences of incorrect predictions.]
+Our model can help people identify spam messages and reduce their risk of falling victim to scams. However, the model can incorrectly classify a ham text (false positive); health alerts, appointment
+ reminders, and other formal texts may be identified as spam. 
 
-\subsection{Mitigation Strategies}
+The model can also be misused. A spammer may use the model to test their spam messages, or analyze the classification patterns to determine ways to avoid detection. This inadverdently helps 
+them improve the quality of their spam messages and makes it more difficult to detect spam. As well, the model can be modified to collect people's messages without their consent or knowledge.
 
-[Describe practical steps to reduce risks, such as data filtering,
-privacy protection, subgroup evaluation, transparency, or human review.]
 
 % ============================================================
 
@@ -352,7 +359,7 @@ criteria, and comparison of the two models.
         Miranda &
         Dataset selection, exploratory analysis, preprocessing,
         and ethical considerations &
-        3 & 5 & 3 & 3 \\
+        3 & 5 & 5 & 3 \\
 
         Mustafa &
         DistilBERT implementation and architecture documentation &
