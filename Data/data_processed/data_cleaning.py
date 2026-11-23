@@ -7,16 +7,18 @@ df = pd.read_csv('../SuperSMS/super_sms_dataset.csv', encoding='latin-1')
 sms_col = 'SMSes'
 label_col = 'Labels'
 
-# remove entries that are empty, or have missing label/message content
-df = df[df[sms_col] != '']
+# remove entries with missing label/message content
 df = df.dropna(subset=[sms_col])
 df = df.dropna(subset=[label_col])
 
-# remove duplicate entries
-df = df.drop_duplicates(subset=[sms_col])
-
 # strip leading and trailing whitespace and convert to lowercase
 df[sms_col] = df[sms_col].astype(str).str.strip().str.lower()
+
+# remove entries with empty messages 
+df = df[df[sms_col] != '']
+
+# remove duplicate entries
+df = df.drop_duplicates(subset=[sms_col])
 
 # pandas converts the numbers from label column into float, so cast float back to integers
 df[label_col] = df[label_col].astype(int)
