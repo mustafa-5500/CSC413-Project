@@ -5,3 +5,5 @@
 *.md
 *~
 *.un~
+__pycache__/
+LSTM/bilstm.pt
