@@ -1,5 +1,6 @@
 # Character level BiLSTM spam classifier
 # Run from the repo root:
+#   pip install torch             -- for GPU, use install command for the CUDA version from pytorch.org
 #   python LSTM/bilstm.py train   -- train, validating each epoch, and save the best model
 #   python LSTM/bilstm.py test    -- load the saved model and evaluate it on the test split
 import csv
@@ -12,7 +13,7 @@ from torch.nn.utils.rnn import pad_sequence, pack_padded_sequence
 # Global variables
 # ============================================================
 
-DATA_DIRECTORY = "data/data_processed"
+DATA_DIRECTORY = "Data/data_processed"
 SAVE_PATH = "LSTM/bilstm.pt"
 TEXT_COLUMN = "SMSes"
 LABEL_COLUMN = "Labels"
