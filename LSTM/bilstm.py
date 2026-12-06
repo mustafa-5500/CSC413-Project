@@ -5,6 +5,7 @@
 #   python LSTM/bilstm.py test    -- load the saved model and evaluate it on the test split
 import csv
 import sys
+import time
 import torch
 import torch.nn as nn
 from torch.nn.utils.rnn import pad_sequence, pack_padded_sequence
@@ -15,6 +16,7 @@ from torch.nn.utils.rnn import pad_sequence, pack_padded_sequence
 
 DATA_DIRECTORY = "Data/data_processed"
 SAVE_PATH = "LSTM/bilstm.pt"
+LOG_PATH = "LSTM/train_log.csv"   # one row per epoch, for the training curve
 TEXT_COLUMN = "SMSes"
 LABEL_COLUMN = "Labels"
 
@@ -170,11 +172,13 @@ def train_one_epoch(model, optimizer, loss_function, texts, labels, vocabulary):
     return total_loss / len(texts)
 
 
-def evaluate(model, texts, labels, vocabulary):
-    """Precision, recall and F1 score of the spam class."""
+def evaluate(model, texts, labels, vocabulary, loss_function):
+    """Precision, recall and F1 score of the spam class, and the average loss.
+    Pass loss_function=None to skip the loss (it is then returned as 0)."""
     true_positives = 0
     false_positives = 0
     false_negatives = 0
+    total_loss = 0.0
 
     with torch.no_grad():
         for start in range(0, len(texts), BATCH_SIZE):
@@ -182,6 +186,9 @@ def evaluate(model, texts, labels, vocabulary):
             batch_labels = labels[start:start + BATCH_SIZE]
 
             logits = forward(model, batch_texts, vocabulary, training=False)
+            if loss_function is not None:
+                loss = loss_function(logits, batch_labels.to(DEVICE))
+                total_loss += loss.item() * len(batch_texts)
             probabilities = torch.sigmoid(logits).cpu()
             predictions = (probabilities >= THRESHOLD).float()
 
@@ -201,7 +208,8 @@ def evaluate(model, texts, labels, vocabulary):
     if precision + recall > 0:
         f1_score = 2 * precision * recall / (precision + recall)
 
-    return precision, recall, f1_score
+    average_loss = total_loss / len(texts)
+    return precision, recall, f1_score, average_loss
 
 
 def save_model(model, vocabulary):
@@ -255,14 +263,26 @@ def train():
     loss_function = nn.BCEWithLogitsLoss(pos_weight=spam_weight.to(DEVICE))
     optimizer = torch.optim.Adam(parameters, lr=LEARNING_RATE)
 
+    # the log file starts with a header row, then gets one row per epoch
+    with open(LOG_PATH, "w", encoding="utf-8", newline="") as file:
+        csv.writer(file).writerow(["epoch", "train_loss", "validation_loss", "validation_precision",
+                                   "validation_recall", "validation_f1", "seconds"])
+
     # training with early stopping on validation F1 score
     best_f1_score = 0.0
     epochs_without_improvement = 0
     for epoch in range(1, MAX_EPOCHS + 1):
+        start_time = time.time()
         train_loss = train_one_epoch(model, optimizer, loss_function, train_input, train_target, vocabulary)
-        precision, recall, f1_score = evaluate(model, validation_input, validation_target, vocabulary)
-        print(f"epoch {epoch:2d}: train loss {train_loss:.4f} | "
-              f"validation precision {precision:.4f}, recall {recall:.4f}, F1 {f1_score:.4f}")
+        precision, recall, f1_score, validation_loss = evaluate(
+            model, validation_input, validation_target, vocabulary, loss_function)
+        seconds = time.time() - start_time
+        print(f"epoch {epoch:2d}: train loss {train_loss:.4f}, validation loss {validation_loss:.4f} | "
+              f"validation precision {precision:.4f}, recall {recall:.4f}, F1 {f1_score:.4f} | {seconds:.1f}s")
+
+        with open(LOG_PATH, "a", encoding="utf-8", newline="") as file:
+            csv.writer(file).writerow([epoch, round(train_loss, 6), round(validation_loss, 6), round(precision, 6),
+                                       round(recall, 6), round(f1_score, 6), round(seconds, 2)])
 
         if f1_score > best_f1_score:
             best_f1_score = f1_score
@@ -281,7 +301,7 @@ def test():
     """Evaluate the saved model on the test split."""
     model, vocabulary = load_model()
     test_input, test_target = extract_data("test")
-    precision, recall, f1_score = evaluate(model, test_input, test_target, vocabulary)
+    precision, recall, f1_score, unused_loss = evaluate(model, test_input, test_target, vocabulary, None)
     print(f"test: {len(test_input)} messages | precision {precision:.4f}, recall {recall:.4f}, F1 {f1_score:.4f}")
 
 
