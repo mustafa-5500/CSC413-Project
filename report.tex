@@ -22,7 +22,7 @@
 \usepackage{subcaption}
 
 % Project title and authors
-\title{CSC413 Project Proposal: Comparative Analysis of DistilBERT and BiLSTM for SMS Spam Detection}
+\title{Comparative Analysis of DistilBERT and BiLSTM for SMS Spam Detection}
 
 \author{
   Angela Min Jun Liang \\
@@ -108,6 +108,7 @@ These studies are relevant to our project because they investigate how text repr
 
 % ============================================================
 \section{Data}
+\label{sec:data}
 
 \subsection{Dataset Description}
 
@@ -182,37 +183,39 @@ We compare two classifiers that read the same input and are trained on the same 
 \subsection{Bidirectional LSTM}
 \label{sec:lstm}
 
-We use characters rather than words as input so that we do not lose information that signals spam, such as capital letters (in the Super SMS dataset, 36\% of spam messages contain an all capital word, versus 8\% of ham), phone numbers, and links. A word level model would replace any word it has not seen in training with a single "unknown'' token, and about 80\% of the URLs in our test split never appear in the training split. 
+We use characters rather than words as input so that we keep information that signals spam, such as digits, phone numbers, symbols like \$ and \%, links, and deliberate misspellings (e.g.\ ``mqssed calk''). A word level model would replace every word it has not seen in training with a single ``unknown'' token, and 87\% of the distinct URLs in our test split never appear in the training split. A character level model has almost no unseen inputs: only 3 of the 13{,}397 test messages contain a character that does not occur in the training split. Because the preprocessing step lowercases all messages (Section~\ref{sec:data}), the model does not see capitalization.
 
-Character input makes the sequences long, so we use an LSTM. Unlike a regular RNN, which tends to forget the start of a long sequence, an LSTM can remember information over hundreds of steps. Lastly, an LSTM remembers best what it read last, but spam cues can appear at both the start and end of a message. A bidirectional LSTM addresses this by reading the message twice, once forwards and once backwards, so that neither end is forgotten. 
+Character input makes the sequences long, so we use an LSTM. Unlike a regular RNN, which tends to forget the start of a long sequence, an LSTM's gates let it keep information over hundreds of steps. An LSTM remembers what it reads last the best, but spam cues can appear at both the start and the end of a message. A bidirectional LSTM addresses this by reading the message twice, once forwards and once backwards, so that neither end is forgotten.
 
 \subsubsection{Architecture Components}
-The model has four parts, shown in Figure \ref{fig:lstm}.
+The model has four parts, shown in Figure~\ref{fig:lstm}.
 
-\textbf{(1) Character embedding:} each character is mapped to a learned 64 dimensional vector. The vocabulary is every character in the training split (153 in Super SMS), plus a padding token and an unknown token for characters never seen in training. Upper and lower case are separate entries, so capitalization is kept.
+\textbf{(1) Character embedding:} each character is mapped to a learned 64-dimensional vector. The vocabulary has 130 entries: the 128 distinct characters in the training split, a padding token, and an unknown token for characters never seen in training.
 
-\textbf{(2) BiLSTM layer:} one layer with 128 hidden units per direction. The forward LSTM reads characters $1 \dots T$ and the backward LSTM reads $T \dots 1$, each with its own weights.
+\textbf{(2) BiLSTM layer:} one layer with 128 hidden units per direction. The forward LSTM reads characters $1 \dots T$ and the backward LSTM reads $T \dots 1$, each with its own weights. Messages in a batch are packed by length, so padding is skipped and every message is read in full, without truncation.
 
-\textbf{(3) Message vector:} we concatenate the forward state after the last character and the backward state after the first character, $z = [\overrightarrow{h}_T;\overleftarrow{h}_1] \in \mathbb{R}^{256}$. Both halves have read the whole message, and $z$ has the same size for every message length. We will also try mean pooling over all time steps.
+\textbf{(3) Message vector:} we concatenate the forward state after the last character and the backward state after the first character, $z = [\overrightarrow{h}_T;\overleftarrow{h}_1] \in \mathbb{R}^{256}$. Both halves have read the whole message, and $z$ has the same size for every message length.
 
-\textbf{(4) Classifier: } dropout ($p = 0.3$), a linear layer from 256 to 1, and a sigmoid give $\hat{y} = P(\text{spam})$. Table~\ref{tab:params} lists the learned parameters of each part.
+\textbf{(4) Classifier:} dropout ($p = 0.3$), a linear layer from 256 to 1, and a sigmoid give $\hat{y} = P(\text{spam})$. A message is labelled spam if $\hat{y} \geq 0.5$. Table~\ref{tab:lstm_params} lists the learned parameters of each part.
 
 \begin{table}[H]
   \centering \small
   \caption{Learned parameters of the BiLSTM, split into weights and biases.}
-  \label{tab:params}
+  \label{tab:lstm_params}
   \begin{tabular}{lrrr}
     \toprule
     Component & Weights & Biases & Total \\
     \midrule
-    (1) Embedding ($155 \times 64$) & 9{,}920 & 0 & 9{,}920 \\
+    (1) Embedding ($130 \times 64$) & 8{,}320 & 0 & 8{,}320 \\
     (2) BiLSTM, 2 directions $\times$ 4 gates & 196{,}608 & 2{,}048 & 198{,}656 \\
     (4) Linear layer ($256 \to 1$) & 256 & 1 & 257 \\
     \midrule
-    Total & 206{,}784 & 2{,}049 & 208{,}833 \\
+    Total & 205{,}184 & 2{,}049 & 207{,}233 \\
     \bottomrule
   \end{tabular}
 \end{table}
+
+\textbf{Training:} the BiLSTM is trained as described in Section~\ref{sec:training}. The embedding size, hidden size, dropout rate, learning rate and batch size are common default values and were not tuned; only the number of epochs is chosen on the validation split. The model is implemented in PyTorch, and one epoch takes about 35 seconds on a single NVIDIA GeForce RTX 4060 Laptop GPU.
 
 \subsection{DistilBERT Transformer}
 \label{sec:transformer}
@@ -279,16 +282,34 @@ H = [h_{\texttt{[CLS]}}, h_1, \dots, h_n, h_{\texttt{[SEP]}}]
 \end{table}
 
 \subsection{Input and Output}
-The input is the raw message. Apart from the data checks in Section 3, the text is not modified. Case, digits, punctuation, and URLs are kept, and messages are not truncated. Duplicates are detected case sensitively, so messages that differ only in capitalization are kept as separate examples. 
+Both models take a preprocessed, lowercased message (Section~\ref{sec:data}) and output $\hat{y} = P(\text{spam}) \in (0, 1)$.
 
-\textbf{BiLSTM:} For the BiLSTM we represent the sequence as character indices, Furthermore, because the LSTM handles any length, each message is read in full. Padding within a batch is skipped by packing sequences by length.  
+\textbf{BiLSTM:} the input is a sequence of character indices. Each message is read in full, and padding within a batch is skipped by packing sequences by length. A sigmoid on one logit gives $\hat{y}$, and a message is labelled spam if $\hat{y} \geq 0.5$.
 
-\textbf{DistilBERT:} DistilBERT reads word tokens, the uncased tokenizer lowercases the token sequence. Because the uncased tokenizer lowercases, different case duplicates become identical token sequences. 
-
-\textbf{Output:} The output is $\hat{y} \in (0, 1)$, a message is labelled  spam if $\hat{y} \geq 0.5$, a threshold we may tune on the validation set.
+\textbf{DistilBERT:} the input is a sequence of subword token IDs with an attention mask, padded to the longest message in each batch. Messages are truncated to 128 tokens, which affects 0.2\% of training messages. A softmax over two logits gives $\hat{y}$, and a message is labelled spam if $\hat{y} \geq 0.49$, a threshold chosen on the validation split.
 
 \subsection{Training Strategy}
-For both models we use the same training strategy for equivalent comparison. We do a 60/20/20 train/validation/test split and use binary cross entropy loss, weighing spam by $N_\text{ham}/N_\text{spam} \approx 1.6$ because spam is only 39\% of the data. As a preliminary plan, we minimize the loss with the Adam optimizer \cite{kingma2015adam} (learning rate 0.001, batch size 64) for up to 20 epochs. After each epoch we compute the F1 score on the validation set and stop once it stops improving. Dropout and early stopping help prevent overfitting. Since most messages are not spam, we evaluate with precision, recall, and F1 score on the spam class instead of accuracy.
+\label{sec:training}
+Both models are trained on the same 60/20/20 train/validation/test split. Because spam is only 39\% of the training data, spam errors are weighted by $N_\text{ham}/N_\text{spam} = 1.56$ in the cross-entropy loss. After each epoch we compute the spam-class F1 score on the validation split, keep the weights with the best score, and stop early once it no longer improves. Both use random seed 42. Table~\ref{tab:training} lists the settings that differ: DistilBERT is fine-tuned from pretrained weights, so it uses a smaller learning rate and fewer epochs than the BiLSTM, which is trained from scratch.
+
+\begin{table}[H]
+  \centering \small
+  \caption{Training settings of the two models.}
+  \label{tab:training}
+  \begin{tabular}{lll}
+    \toprule
+    Setting & BiLSTM & DistilBERT \\
+    \midrule
+    Optimizer & Adam \cite{kingma2015adam} & AdamW, weight decay 0.01 \\
+    Learning rate & 0.001 & $5 \times 10^{-5}$ (classifier head 0.001) \\
+    Learning rate schedule & constant & 10\% linear warm-up, then linear decay \\
+    Batch size & 64 & 32 \\
+    Maximum epochs & 20 & 5 \\
+    Early stopping patience & 3 epochs & 2 epochs \\
+    Other & -- & gradient clipping at 1.0, mixed precision \\
+    \bottomrule
+  \end{tabular}
+\end{table}
 
 % ============================================================
 \section{Model Architecture Figure}
@@ -297,7 +318,7 @@ For both models we use the same training strategy for equivalent comparison. We 
     \centering
     \begin{subfigure}{0.40\textwidth}
         \centering
-        \includegraphics[width=1\textwidth]{Diagram/LSTM Architecture-2.png}
+        \includegraphics[width=1\textwidth]{Diagram/LSTM Architecture.png}
         \caption{The character-level BiLSTM. A forward and a backward LSTM read the embedded characters, and their outlined final states are concatenated and classified as spam or ham.}
         \label{fig:lstm}
     \end{subfigure}
@@ -311,6 +332,36 @@ For both models we use the same training strategy for equivalent comparison. We 
 \end{figure}
 
 
+
+% ============================================================
+\section{Results}
+\label{sec:results}
+
+We evaluate on the held-out test split of 13{,}397 messages. Because 61\% of these messages are ham, accuracy overstates performance, so we report precision, recall, and F1 score of the spam class. Precision is the share of flagged messages that are truly spam, and recall is the share of spam that is caught.
+
+The BiLSTM is our baseline model. It is trained from scratch with no pretrained knowledge and has about 0.3\% of DistilBERT's parameters (207{,}233 versus about 67 million), so comparing the two shows how much pretraining improves SMS spam detection.
+
+% DistilBERT results to be added by the DistilBERT author.
+\textbf{BiLSTM baseline:} the baseline reaches a test F1 score of 0.984, with precision 0.985, recall 0.984, and accuracy 0.988. This matches its best validation F1 score of 0.985. Of the 8{,}165 ham messages, 78 (1.0\%) are flagged as spam, and of the 5{,}232 spam messages, 86 (1.6\%) are missed. The error rate is 0.3\% for messages of at most 40 characters and 2.2\% for messages longer than 160 characters.
+
+\textbf{Training curve:} Figure~\ref{fig:lstm_curve} shows that training is unstable in epoch 2, then both losses decrease together. The validation F1 score is highest at epoch 8, and training stops at epoch 11, after about 6 minutes. The validation loss stays close to the training loss throughout.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{Diagram/lstm_training_curve.png}
+  \caption{Training curve of the BiLSTM baseline. (a) Class-weighted cross-entropy loss on the training split (blue) and validation split (orange) after each epoch. (b) Spam-class F1 score on the validation split. The dashed line marks epoch 8, whose weights are kept.}
+  \label{fig:lstm_curve}
+\end{figure}
+
+% ============================================================
+\section{Discussion}
+\label{sec:discussion}
+
+% ============================================================
+\section{Limitations}
+\label{sec:limitations}
+
+\textbf{Evasion and new spam:} spammers change their wording over time and deliberately disguise messages. Salman et al.\ \cite{salman2024investigating} find that inserting spaces into words is the most effective evasion technique against 13 of the 15 deep learning models they test. Both of our models are trained on a fixed snapshot and would likely degrade on such messages. Training on deliberately disguised spam and retraining regularly on new messages are possible extensions.
 
 % ============================================================
 \section{Ethical Considerations}
@@ -335,64 +386,9 @@ Our model can help people identify spam messages and reduce their risk of fallin
 The model can also be misused. A spammer may use the model to test their spam messages, or analyze the classification patterns to determine ways to avoid detection. This inadverdently helps 
 them improve the quality of their spam messages and makes it more difficult to detect spam. As well, the model can be modified to collect people's messages without their consent or knowledge.
 
-
 % ============================================================
-
-\section{Work Division and Time Commitment}
-
-The project responsibilities are divided among four team members
-based on their roles and areas of focus. The estimated weekly time
-commitments are shown in Table~\ref{tab:work_div}. All team
-members will collaborate on experimental planning, evaluation
-criteria, and comparison of the two models.
-
-\begin{table}[H]
-    \centering
-    \caption{Team responsibilities and estimated weekly time commitments.}
-    \label{tab:work_div}
-    \small
-    \begin{tabularx}{\linewidth}{@{}lXcccc@{}}
-        \toprule
-        \textbf{Member} &
-        \textbf{Responsibilities} &
-        \textbf{Oct. 19--Nov. 8} &
-        \textbf{Nov. 9--22} &
-        \textbf{Nov. 23--Dec. 1} &
-        \textbf{Dec. 2--8} \\
-        \midrule
-        Angela &
-        Literature research, abstract, introduction, background,
-        related work, and report revisions &
-        6 & 3 & 2 & 5 \\
-
-        Miranda &
-        Dataset selection, exploratory analysis, preprocessing,
-        and ethical considerations &
-        3 & 5 & 5 & 3 \\
-
-        Mustafa &
-        DistilBERT implementation and architecture documentation &
-        2 & 6 & 5 & 3 \\
-
-        Yoyo &
-        BiLSTM implementation and architecture documentation &
-        2 & 6 & 5 & 3 \\
-        \bottomrule
-    \end{tabularx}
-
-    \vspace{2pt}
-    \footnotesize
-    \textit{Note: Values represent estimated hours per week and should
-    be adjusted to reflect each member's expected workload.}
-\end{table}
-
-All members will jointly plan the experiments and agree on evaluation
-metrics. Dataset preparation must be completed before the final model
-comparison. Mustafa and Yoyo will implement and test their models in
-parallel, while Angela and Miranda prepare the relevant report sections.
-Final result analysis and report revisions depend on both models being
-evaluated under consistent conditions. The team will review progress
-regularly and adjust tasks if delays or workload conflicts arise. 
+\section{Conclusion}
+\label{sec:conclusion}
 
 % ============================================================
 % References
