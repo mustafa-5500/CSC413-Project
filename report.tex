@@ -112,69 +112,38 @@ These studies are relevant to our project because they investigate how text repr
 
 \subsection{Dataset Description}
 
-We will use the Super SMS Dataset \cite{salman2024investigating}, which contains a single feature: a SMS message represented as a string, belonging to a numerically represented class: 1 for spam text, 0 for 
-ham (legitimate messages).
-\begin{table}[htbp]
-  \centering \small
-  \caption{size of the dataset and the percentage of spam, ham messages}
-  \label{tab:params}
-  \begin{tabular}{lrrr}
-    \toprule
-    Dataset & Spam SMS percentage & Ham SMS percentage & Total SMS Quantity \\
-    \midrule
-    Super SMS Dataset & $39\%$ & $61\%$ & $67008$ \\
-    \bottomrule
-  \end{tabular}
-\end{table}
-
-While there is a small class imbalance, this dataset is one of the largest publicly available SMS spam datasets as of 2024, and contains over 20k spam texts.
-Compared to other datasets (which have less than 1000 spam messages), a larger quantity of spam texts allows us to improve the model's ability to 
-recognize patterns, and provides more diversity in writing style, structure, vocabulary, and other conventions.
-
-\subsection{Data Preprocessing}
-
-First, we need to remove entries that are duplicate or empty SMS messages, and remove leading and trailing whitespace. Although we could remove special characters, or convert
-the text to lowercase, modifying the content may negatively affect model training: ham and spam texts follow separate writing mechanics, with differences in how
-punctuation, capitalization, informal speech, or special characters is used. Many spam messages contain URLs or phone numbers. As such, we keep text normalization minimal.
-For the BiLSTM model, we will use the texts from the training set and tokenize the individual characters of the SMS content, and build a vocabulary by assigning a numerical index for each unique character. The tokens 
-that are not in the vocabulary (which exist only in validation or testing set) will be assigned an index for unknown tokens. 
-There is a pretrained subword tokenizer for DistilBERT that we will use, which can divide a word into smaller parts. Similarily, we tokenize the messages from the training set.
-
-We will define the maximum content length and add padding to the input as needed (to ensure consistent message length). We then encode the labels by converting them into binary representations, 0 for ham, 1 for spam.
-
-\subsection{Training, Validation, and Test Splits}
-
-We will use $60\%$ of the dataset for training, $20\%$ for validation, and $20\%$ for testing. As the two classes are imbalanced, we will use stratified sampling to ensure the spam to ham 
-ratio is preservered across all three sets. We require the sets to be identical for the DistilBERT and 
-BiLSTM models, as such we will use a fixed seed so 
-that the data splits are reproducible. We will train both models with the training set, use the validation set for hyperparameter tuning and model comparison, and use the test set 
-for the final evaluation of our chosen model. To prevent data leakage, the tokenization and vocabulary construction will be fitted with solely the training set, and we will group 
-similar messages together into one set to minimize new vocabulary from the validation and test sets leaking into the training set.
-
+We will use the Super SMS Dataset \cite{salman2024investigating}, which contains a single feature: a SMS message represented as a string, belonging to a numerically represented class: 1 for spam text, 0 for ham (legitimate messages). In total, there are 67008 messages, with $39\%$ being spam messages and $61\%$ ham messages. While there is a small class imbalance, this dataset is one of the largest publicly available SMS spam datasets as of 2024, and contains over 20k spam texts.
+Compared to other datasets (which have less than 1000 spam messages), a larger quantity of spam texts allows us to improve the model's ability to recognize patterns, and provides more diversity in writing style, structure, vocabulary, and other conventions.
 
 \subsection{Exploratory Data Analysis}
 
 % [Describe important patterns, distributions, examples, or challenges
 % discovered during data exploration. Add plots or tables if useful.]
-We now look at the messages to look for characteristics of interest. There are 0 empty or whitespace-only messages and there are 22 duplicate 
-messages (which do not have conflicting labels). As such, we are able to use 99.9671$\%$ of the dataset. \\
-In general, spam messages are longer than ham ones, with 136 being the median length of a spam text, while 50 is the median for ham. Additionally, 
-half of the total of ham texts have a length under 50 characters.\\
-
-As we mentioned in section 3.2, we will have minimal normalization, due to features such as non-ASCII characters, which are present in 1142 messages. URLs are predominantly 
-used in spam texts as it is present in 29.9$\%$ of spam compared to $0.2\%$ for ham. Verbs that incite a call-to-ation (like 'call', 'offers', 'free', 'click') or currency symbols are more commonly found in spam texts, at 25.8$\%$ against 2.9$\%$ for ham.
-On the other side, legitimate texts use more question marks, with ham at 29.2$\%$ to 1.9$\%$ for spam; laughter tokens (such as "lol", "haha", "hehe", "omg") are alost exculsively found in ham messages, and exclamation marks are used
-more often in ham texts than spam.
+We now analyze the dataset to look for characteristics of interest. There are no empty or whitespace-only messages, but there are 22 duplicate messages (which do not have conflicting labels), and there are 2 entries that do not have a label. As such, we are able to use 99.9671$\%$ of the dataset. 
+In general, spam messages are longer than ham ones: the median length of a spam text is 136 characters, while the median for ham is 50. Additionally, half of all ham messages are under 50 characters long. The following histogram shows the distribution of character count for each class.
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=\linewidth]{Diagram/figure-length.jpg}
+    \includegraphics[width=\linewidth]{Diagram/dataset-histogram.png}
     \caption{Length distribution of the spam and ham classes \cite{salman2024investigating}.}
-    \label{fig:dstlbert}
+    \label{fig:histogram}
 \end{figure}
 
-% There are no empty messages, however there are 684 duplicated messages (none which have conflicting labels). The shortest messages are ham, such as "Ok" (and similar affirmations). On the hand, the longest messages are also ham.
-% There are some formatting inconsistencies (such as whitespace), and there are URLs, phone numbers, as well as special characters, the first two being noticebly spam classed. On average, spam messages contain more words than ham, as well, 14.19% of spam messages contain URLs while 0.041% of ham does.
+Several distinct text features separate spam from ham messages. For example, URLs are predominantly used in spam messages, appearing in $26.82\%$ of spam texts compared to $0.19\%$ of ham. Similarly, currency symbols and call-to-action terms (such as "call", "offers", "free", "click") are more commonly found in spam texts ($61.18\%$) than in ham ($4.92\%$).
+Conversely, legitimate texts use more conversational markers. Question marks appear in $29.21\%$ of ham texts compared to $1.94\%$ of spam, and exclamation marks are used in $20.14\%$ of ham texts versus $5.23\%$ of spam. Additionally, laughter tokens (such as "lol", "haha", "hehe", "omg") appear almost exclusively in ham messages, at $16.74\%$ as opposed to $0.09\%$ in spam.
+
+\subsection{Data Preprocessing}
+
+First, we remove entries that do not contain a SMS message or label, and remove leading and trailing whitespace. We then convert all text to lowercase. Since ham and spam texts follow separate writing mechanics, with differences in how punctuation, capitalization, informal speech, or special characters are used, removing special characters or modifying the content of the message may negatively affect model training. For instance, many spam messages contain URLs, phone numbers, currency symbols. As such, we keep text normalization minimal. We will also remove entries with duplicate messages.
+For the BiLSTM model, we will use the texts from the training set and tokenize the individual characters of the SMS content, and build a vocabulary by assigning a numerical index for each unique character. The tokens that are not in the vocabulary (which exist only in validation or testing set) will be assigned an index for unknown tokens. There is a pretrained sub-word tokenizer for DistilBERT that we will use, which can divide a word into smaller parts. Similarly, we tokenize the messages from the training set.
+
+We will define the maximum content length and add padding to the input as needed (to ensure consistent message length). We then encode the labels by converting them into binary representations, 0 for ham, 1 for spam.
+
+\subsection{Training, Validation, and Test Splits}
+
+We will use $60\%$ of the dataset for training, $20\%$ for validation, and $20\%$ for testing. As the two classes are imbalanced, we will use stratified sampling to ensure the spam to ham ratio is preserved across all three sets. We require the sets to be identical for the DistilBERT and BiLSTM models, as such we will use a fixed seed so that the data splits are reproducible. We will train both models with the training set, use the validation set for hyperparameter tuning and model comparison, and use the test set for the final evaluation of our chosen model. To prevent data leakage, the tokenization and vocabulary construction will be fitted with solely the training set, and we will group similar messages together into one set to minimize new vocabulary from the validation and test sets leaking into the training set.
+
+
 \section{Model Architecture}
 \label{sec:model}
 
