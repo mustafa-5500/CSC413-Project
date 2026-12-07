@@ -189,7 +189,7 @@ The model has four parts, shown in Figure~\ref{fig:lstm}.
 \subsection{DistilBERT Transformer}
 \label{sec:transformer}
 
-DistilBERT is a natural contrast to the character-level BiLSTM. The BiLSTM is trained from scratch and must from the Super SMS training split alone. DistilBERT starts from a pretrained language model, so it already encodes general knowledge that can be transferred to SMS spam detection through fine-tuning. This is useful because the spam and ham classes share many ordinary words, and the discriminative signal often depends on short phrases, URLs, or phone numbers, rather than on a single character pattern.
+DistilBERT is a natural contrast to the character-level BiLSTM. The BiLSTM is trained from scratch and must learn from the Super SMS training split alone. DistilBERT starts from a pretrained language model, so it already encodes general knowledge that can be transferred to SMS spam detection through fine-tuning. This is useful because the spam and ham classes share many ordinary words, and the discriminative signal often depends on short phrases, URLs, or phone numbers, rather than on a single character pattern.
 
 The word embedded tokenizer also changes how out of vocabulary strings are handled. A word level model would map unseen words to a single unknown token, but DistilBERT splits unseen URLs, phone numbers, and misspellings into subword pieces. This is important because many URLs in the test split do not appear in training. The trade-off is that the preliminary model uses the uncased DistilBERT tokenizer, which lowercases text and therefore discards capitalization, losing a spam feature. We therefore treat the uncased tokens as a preliminary choice and will compare against a cased variant if validation results show that capitalization matters. Unlike the BiLSTM, DistilBERT's self-attention can directly relate features at the start and end of a message without reading the sequence twice.
 
@@ -241,11 +241,12 @@ H = [h_{\texttt{[CLS]}}, h_1, \dots, h_n, h_{\texttt{[SEP]}}]
     \midrule
     (1) Token embedding (\(30{,}522 \times 768\)) & 23{,}440{,}896 & 0 & 23{,}440{,}896 \\ % vocab_size x dim
     (1) Position embedding (\(512 \times 768\)) & 393{,}216 & 0 & 393{,}216 \\ %max_position_embeddings x dim
+    (2) Embedding layer norm (\(768\)) & 768 & 768 & 1{,}536 \\
     (2) Transformer encoder, 6 layers & 42{,}476{,}544 & 50{,}688 & 42{,}527{,}232 \\
     (4) Pre-classifier (\(768 \to 768\)) & 589{,}824 & 768 & 590{,}592 \\ %dim x dim
     (4) Classifier (\(768 \to 2\)) & 1{,}536 & 2 & 1{,}538 \\ % dim x 2
     \midrule
-    Total & 66{,}902{,}016 & 51{,}458 & 66{,}953{,}474 \\
+    Total & 66{,}902{,}784 & 52{,}226 & 66{,}955{,}010 \\
     \bottomrule
   \end{tabular}
 \end{table}
@@ -310,16 +311,26 @@ We evaluate on the held-out test split of 13{,}397 messages. Because 61\% of the
 
 The BiLSTM is our baseline model. It is trained from scratch with no pretrained knowledge and has about 0.3\% of DistilBERT's parameters (207{,}233 versus about 67 million), so comparing the two shows how much pretraining improves SMS spam detection.
 
-% DistilBERT results to be added by the DistilBERT author.
 \textbf{BiLSTM baseline:} the baseline reaches a test F1 score of 0.984, with precision 0.985, recall 0.984, and accuracy 0.988. This matches its best validation F1 score of 0.985. Of the 8{,}165 ham messages, 78 (1.0\%) are flagged as spam, and of the 5{,}232 spam messages, 86 (1.6\%) are missed. The error rate is 0.3\% for messages of at most 40 characters and 2.2\% for messages longer than 160 characters.
 
 \textbf{Training curve:} Figure~\ref{fig:lstm_curve} shows that training is unstable in epoch 2, then both losses decrease together. The validation F1 score is highest at epoch 8, and training stops at epoch 11, after about 6 minutes. The validation loss stays close to the training loss throughout.
 
-\begin{figure}[H]
+\begin{figure}[t]
   \centering
   \includegraphics[width=\textwidth]{Diagram/lstm_training_curve.png}
   \caption{Training curve of the BiLSTM baseline. (a) Class-weighted cross-entropy loss on the training split (blue) and validation split (orange) after each epoch. (b) Spam-class F1 score on the validation split. The dashed line marks epoch 8, whose weights are kept.}
   \label{fig:lstm_curve}
+\end{figure}
+
+\textbf{DistilBERT:} the fine-tuned Transformer reaches a test F1 score of 0.993, with precision 0.993, recall 0.990, and accuracy 0.993. Of the 8{,}165 ham messages, 37 (0.45\%) are flagged as spam, and of the 5{,}232 spam messages, 53 (1.0\%) are missed, so it makes 90 errors in total. The error rate is 0.25\% for messages of at most 40 characters, and 1.2\% above 160 characters. Compared with the baseline, test F1 improves by 0.007 (0.984 to 0.991), the error rate on the longest messages falls from 2.2\% to 1.2\%, and the two models are close on the shortest messages (0.3\% and 0.25\%).
+
+\textbf{Training curve:} Figure~\ref{fig:distilbert_curve} shows that both losses fall in the first epoch, after which the training loss keeps falling to almost zero (0.0004) while the validation loss rises from 0.029 to 0.054, so the model starts to overfit after the first epoch. The validation F1 score is highest at epoch 4 (0.993). Unlike the BiLSTM, whose training and validation losses stay close together, the DistilBERT training loss is more than two orders of magnitude below the validation loss by the last epoch.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{Diagram/distilbert_training_curve.png}
+  \caption{Training curve of the DistilBERT fine-tuning run. (a) Class-weighted cross-entropy loss on the training split (blue) and validation split (orange) after each epoch. (b) Spam-class F1 score on the validation split. The dashed line marks epoch 4, whose weights are kept.}
+  \label{fig:distilbert_curve}
 \end{figure}
 
 % ============================================================
@@ -331,6 +342,10 @@ The BiLSTM is our baseline model. It is trained from scratch with no pretrained 
 \label{sec:limitations}
 
 \textbf{Evasion and new spam:} spammers change their wording over time and deliberately disguise messages. Salman et al.\ \cite{salman2024investigating} find that inserting spaces into words is the most effective evasion technique against 13 of the 15 deep learning models they test. Both of our models are trained on a fixed snapshot and would likely degrade on such messages. Training on deliberately disguised spam and retraining regularly on new messages are possible extensions.
+
+\textbf{Overfitting and a single run:} the model is fine-tuned for five epochs, and it already overfits: the training loss falls to 0.0004 while the validation loss rises after the first epoch (Figure~\ref{fig:distilbert_curve}). We did not tune the learning rate, batch size, dropout, or the number of epochs. The 0.007 F1 gain is only determine by one training run, potentially representing noise rather than architectural differences.
+
+\textbf{Deployment cost:} the DistilBERt stores 67 million parameters (268 MB), about 320 times the BiLSTM's 207{,}233. It is cheaper to fine-tune, at 168 seconds on the same GPU against about six minutes for the BiLSTM, but far more expensive to run per message, because each message passes through six self-attention layers instead of a 207k-parameter recurrent network read in both directions. We did not measure inference latency, memory, or energy, so whether the 0.007 F1 gain justifies the larger model for on-device filtering remains to be verified.
 
 % ============================================================
 \section{Ethical Considerations}
