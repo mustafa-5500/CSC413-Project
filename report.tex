@@ -322,7 +322,7 @@ The BiLSTM is our baseline model. It is trained from scratch with no pretrained 
   \label{fig:lstm_curve}
 \end{figure}
 
-\textbf{DistilBERT:} the fine-tuned Transformer reaches a test F1 score of 0.993, with precision 0.993, recall 0.990, and accuracy 0.993. Of the 8{,}165 ham messages, 37 (0.45\%) are flagged as spam, and of the 5{,}232 spam messages, 53 (1.0\%) are missed, so it makes 90 errors in total. The error rate is 0.25\% for messages of at most 40 characters, and 1.2\% above 160 characters. Compared with the baseline, test F1 improves by 0.007 (0.984 to 0.991), the error rate on the longest messages falls from 2.2\% to 1.2\%, and the two models are close on the shortest messages (0.3\% and 0.25\%).
+\textbf{DistilBERT:} the fine-tuned Transformer reaches a test F1 score of 0.993, with precision 0.993, recall 0.990, and accuracy 0.993. Of the 8{,}165 ham messages, 37 (0.45\%) are flagged as spam, and of the 5{,}232 spam messages, 53 (1.0\%) are missed, so it makes 90 errors in total. The error rate is 0.25\% for messages of at most 40 characters, and 1.2\% above 160 characters. Compared with the baseline, test F1 improves by 0.009 (0.984 to 0.993), the error rate on the longest messages falls from 2.2\% to 1.2\%, and the two models are close on the shortest messages (0.3\% and 0.25\%).
 
 \textbf{Training curve:} Figure~\ref{fig:distilbert_curve} shows that both losses fall in the first epoch, after which the training loss keeps falling to almost zero (0.0004) while the validation loss rises from 0.029 to 0.054, so the model starts to overfit after the first epoch. The validation F1 score is highest at epoch 4 (0.993). Unlike the BiLSTM, whose training and validation losses stay close together, the DistilBERT training loss is more than two orders of magnitude below the validation loss by the last epoch.
 
@@ -373,6 +373,11 @@ them improve the quality of their spam messages and makes it more difficult to d
 % ============================================================
 \section{Conclusion}
 \label{sec:conclusion}
+In this study, we compared the performance of BiLSTM and DistilBERT for SMS spam detection. Both models achieved high precision, recall, and F1 scores on the test dataset. However, DistilBERT performed better overall, achieving a test F1 score of 0.993 compared to 0.984 for the BiLSTM. DistilBERT also made fewer classification errors, particularly for longer messages, while both models performed similarly on shorter messages.
+
+Although DistilBERT achieved better results, it showed signs of overfitting as the training loss continued to decrease while the validation loss increased. On the other hand, the BiLSTM showed more stable training and achieved competitive performance with only about 0.3\% of DistilBERT's parameters.
+
+Overall, the results suggest that using a pretrained Transformer can improve SMS spam detection, especially for longer messages. However, the BiLSTM remains a suitable alternative when computational resources are limited. For future work, we could explore methods to reduce overfitting and evaluate both models on different datasets to better understand their ability to generalize to new spam messages.
 
 % ============================================================
 % References
