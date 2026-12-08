@@ -20,6 +20,7 @@
 \usepackage{array}
 \usepackage{tabularx}
 \usepackage{subcaption}
+\usepackage{wrapfig}
 
 % Project title and authors
 \title{Comparative Analysis of DistilBERT and BiLSTM for SMS Spam Detection}
@@ -159,6 +160,15 @@ Character input makes the sequences long, so we use an LSTM. Unlike a regular RN
 \subsubsection{Architecture Components}
 The model has four parts, shown in Figure~\ref{fig:lstm}.
 
+\begin{wrapfigure}[19]{r}{0.32\textwidth}
+  \vspace{-12pt}
+  \centering
+  \includegraphics[width=0.30\textwidth]{Diagram/LSTM Architecture.png}
+  \caption{The character-level BiLSTM. The outlined final states are concatenated and classified.}
+  \label{fig:lstm}
+  \vspace{-10pt}
+\end{wrapfigure}
+
 \textbf{(1) Character embedding:} each character is mapped to a learned 64-dimensional vector. The vocabulary has 130 entries: the 128 distinct characters in the training split, a padding token, and an unknown token for characters never seen in training.
 
 \textbf{(2) BiLSTM layer:} one layer with 128 hidden units per direction. The forward LSTM reads characters $1 \dots T$ and the backward LSTM reads $T \dots 1$, each with its own weights. Messages in a batch are packed by length, so padding is skipped and every message is read in full, without truncation.
@@ -166,6 +176,8 @@ The model has four parts, shown in Figure~\ref{fig:lstm}.
 \textbf{(3) Message vector:} we concatenate the forward state after the last character and the backward state after the first character, $z = [\overrightarrow{h}_T;\overleftarrow{h}_1] \in \mathbb{R}^{256}$. Both halves have read the whole message, and $z$ has the same size for every message length.
 
 \textbf{(4) Classifier:} dropout ($p = 0.3$), a linear layer from 256 to 1, and a sigmoid give $\hat{y} = P(\text{spam})$. A message is labelled spam if $\hat{y} \geq 0.5$. Table~\ref{tab:lstm_params} lists the learned parameters of each part.
+
+\textbf{Training:} the BiLSTM is trained as described in Section~\ref{sec:training}. The embedding size, hidden size, dropout rate, learning rate and batch size are common default values and were not tuned; only the number of epochs is chosen on the validation split. The model is implemented in PyTorch, and one epoch takes about 35 seconds on a single NVIDIA GeForce RTX 4060 Laptop GPU.
 
 \begin{table}[H]
   \centering \small
@@ -184,8 +196,6 @@ The model has four parts, shown in Figure~\ref{fig:lstm}.
   \end{tabular}
 \end{table}
 
-\textbf{Training:} the BiLSTM is trained as described in Section~\ref{sec:training}. The embedding size, hidden size, dropout rate, learning rate and batch size are common default values and were not tuned; only the number of epochs is chosen on the validation split. The model is implemented in PyTorch, and one epoch takes about 35 seconds on a single NVIDIA GeForce RTX 4060 Laptop GPU.
-
 \subsection{DistilBERT Transformer}
 \label{sec:transformer}
 
@@ -194,13 +204,22 @@ DistilBERT is a natural contrast to the character-level BiLSTM. The BiLSTM is tr
 The word embedded tokenizer also changes how out of vocabulary strings are handled. A word level model would map unseen words to a single unknown token, but DistilBERT splits unseen URLs, phone numbers, and misspellings into subword pieces. This is important because many URLs in the test split do not appear in training. The trade-off is that the preliminary model uses the uncased DistilBERT tokenizer, which lowercases text and therefore discards capitalization, losing a spam feature. We therefore treat the uncased tokens as a preliminary choice and will compare against a cased variant if validation results show that capitalization matters. Unlike the BiLSTM, DistilBERT's self-attention can directly relate features at the start and end of a message without reading the sequence twice.
 
 \subsubsection{Architecture Components}
-The model has four parts: tokenization and input encoding, embeddings, the Transformer encoder, and the classification head \cite{huggingface_distilbert}.
+The model has four parts, shown in Figure~\ref{fig:dstlbert}: tokenization and input encoding, embeddings, the Transformer encoder, and the classification head \cite{huggingface_distilbert}.
 
 \textbf{(1) Tokenization and input encoding:} The raw SMS is tokenized with the DistilBERT word tokenizer. We use the \texttt{distilbert-base-uncased} vocabulary of 30{,}522 tokens as the preliminary choice. Each message is converted to %vocab_size comes from the distilbertconfig section of the huggingface distilbert documentation 
 \[
 \texttt{[CLS]},\, t_1,\, t_2,\, \dots,\, t_n,\, \texttt{[SEP]},
 \]
 where \texttt{[CLS]} is the pooled classification token and \texttt{[SEP]} marks the end. The tokenizer returns token IDs and an attention mask. DistilBERT does not use token-type embeddings, so segment IDs are not needed. Sequences are padded dynamically within each batch, and the attention mask prevents padding tokens from affecting self-attention. The maximum position embedding is 512 tokens; messages longer than 512 word tokens are truncated.%max_position_embeddings comes from the huggingface DistilBERT documentation
+
+\begin{wrapfigure}{r}{0.42\textwidth}
+  \vspace{-12pt}
+  \centering
+  \includegraphics[width=0.40\textwidth]{Diagram/DistilBERT Architecture-2.png}
+  \caption{The DistilBERT classifier. Left: one of the six Transformer layers.}
+  \label{fig:dstlbert}
+  \vspace{-10pt}
+\end{wrapfigure}
 
 \textbf{(2) Embeddings:} each token ID is mapped to a learned 768-dimensional token embedding. A learned position embedding of the same size is added, giving the input representation %default dim is 768 from huggingface distillBERT documentation
 \[
@@ -281,25 +300,6 @@ Both models are trained on the same 60/20/20 train/validation/test split. Becaus
   \end{tabular}
 \end{table}
 
-% ============================================================
-\section{Model Architecture Figure}
-
-\begin{figure}[H]
-    \centering
-    \begin{subfigure}{0.40\textwidth}
-        \centering
-        \includegraphics[width=1\textwidth]{Diagram/LSTM Architecture.png}
-        \caption{The character-level BiLSTM. A forward and a backward LSTM read the embedded characters, and their outlined final states are concatenated and classified as spam or ham.}
-        \label{fig:lstm}
-    \end{subfigure}
-    \hfill
-    \begin{subfigure}{0.50\textwidth}
-        \centering
-        \includegraphics[width=1\textwidth]{Diagram/DistilBERT Architecture-2.png}
-        \caption{The DistilBERT Transformer. An encoder-only Transformer has read the sequence of embedded tokens, and their prediction logits are classified as spam or ham.}
-        \label{fig:dstlbert}
-    \end{subfigure}
-\end{figure}
 
 
 
@@ -337,15 +337,25 @@ The BiLSTM is our baseline model. It is trained from scratch with no pretrained 
 \section{Discussion}
 \label{sec:discussion}
 
+\textbf{Comparison with the baseline:} DistilBERT makes 90 errors on the test split, compared with 164 for the BiLSTM, so pretraining removes almost half of the baseline's mistakes. Measured by F1 score, however, the gain is small (0.984 to 0.993), and both models misclassify fewer than 2\% of messages. The improvement is real but modest: the baseline, trained from scratch, already solves most of the task.
+
+\textbf{Why the baseline is already strong:} most spam in the dataset contains surface cues such as links, currency symbols, and words like ``free'' or ``call'' (Section~\ref{sec:data}). These cues are visible character by character, so a small model with no prior knowledge of language can learn them from the training split alone.
+
+\textbf{Long messages:} the clearest difference between the models is on long messages. Above 160 characters, the BiLSTM misclassifies 2.2\% of messages and DistilBERT 1.2\%, while on messages of at most 40 characters the two are almost equal (0.3\% and 0.25\%). The gap is about one percentage point, so it only hints that DistilBERT handles long messages better, but it fits how the two models read a message. The BiLSTM must compress every character into a single vector of 256 numbers, so details from the middle of a long message can fade. DistilBERT reads the same message as far fewer subword tokens, and self-attention lets every token look directly at every other token, so length matters less.
+
+\textbf{Which messages remain hard:} we expect the remaining errors to be messages whose label depends on what the words mean rather than on surface cues. Spam written like a casual chat message contains no links or offers for the model to detect, and genuine messages from businesses, such as order confirmations, can look like advertisements. Telling these apart requires understanding the message, which is where DistilBERT's pretraining on general English should help most and where a model trained only on SMS characters is weakest. We did not analyze the misclassified messages systematically, so this remains a hypothesis.
+
+\textbf{Choosing a model in practice:} the BiLSTM reaches 99\% of DistilBERT's F1 score with 0.3\% of its parameters, and the whole model is under 1 MB. For filtering on the phone itself, where memory and battery are limited, the BiLSTM is the practical choice. On a server, either model works, and DistilBERT's fewer errors may justify its larger size.
+
 % ============================================================
 \section{Limitations}
 \label{sec:limitations}
 
 \textbf{Evasion and new spam:} spammers change their wording over time and deliberately disguise messages. Salman et al.\ \cite{salman2024investigating} find that inserting spaces into words is the most effective evasion technique against 13 of the 15 deep learning models they test. Both of our models are trained on a fixed snapshot and would likely degrade on such messages. Training on deliberately disguised spam and retraining regularly on new messages are possible extensions.
 
-\textbf{Overfitting and a single run:} the model is fine-tuned for five epochs, and it already overfits: the training loss falls to 0.0004 while the validation loss rises after the first epoch (Figure~\ref{fig:distilbert_curve}). We did not tune the learning rate, batch size, dropout, or the number of epochs. The 0.007 F1 gain is only determine by one training run, potentially representing noise rather than architectural differences.
+\textbf{Overfitting and a single run:} the model is fine-tuned for five epochs, and it already overfits: the training loss falls to 0.0004 while the validation loss rises after the first epoch (Figure~\ref{fig:distilbert_curve}). We did not tune the learning rate, batch size, dropout, or the number of epochs. The 0.009 F1 gain comes from only one training run, potentially representing noise rather than architectural differences.
 
-\textbf{Deployment cost:} the DistilBERt stores 67 million parameters (268 MB), about 320 times the BiLSTM's 207{,}233. It is cheaper to fine-tune, at 168 seconds on the same GPU against about six minutes for the BiLSTM, but far more expensive to run per message, because each message passes through six self-attention layers instead of a 207k-parameter recurrent network read in both directions. We did not measure inference latency, memory, or energy, so whether the 0.007 F1 gain justifies the larger model for on-device filtering remains to be verified.
+\textbf{Deployment cost:} DistilBERT stores 67 million parameters (268 MB), about 320 times the BiLSTM's 207{,}233. It is cheaper to fine-tune, at 168 seconds on the same GPU against about six minutes for the BiLSTM, but far more expensive to run per message, because each message passes through six self-attention layers instead of a 207k-parameter recurrent network read in both directions. We did not measure inference latency, memory, or energy, so whether the 0.009 F1 gain justifies the larger model for on-device filtering remains to be verified.
 
 % ============================================================
 \section{Ethical Considerations}
