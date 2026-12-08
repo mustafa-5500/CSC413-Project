@@ -307,13 +307,13 @@ Both models are trained on the same 60/20/20 train/validation/test split. Becaus
 \section{Results}
 \label{sec:results}
 
-We evaluate on the held-out test split of 13{,}397 messages. Because 61\% of these messages are ham, accuracy overstates performance, so we report precision, recall, and F1 score of the spam class. Precision is the share of flagged messages that are truly spam, and recall is the share of spam that is caught.
+We evaluate on the test split of 13{,}397 messages. Because around 61\% of these messages are ham, accuracy overstates performance, so we report precision, recall, and F1 score of the spam class.
 
 The BiLSTM is our baseline model. It is trained from scratch with no pretrained knowledge and has about 0.3\% of DistilBERT's parameters (207{,}233 versus about 67 million), so comparing the two shows how much pretraining improves SMS spam detection.
 
 \textbf{BiLSTM baseline:} the baseline reaches a test F1 score of 0.984, with precision 0.985, recall 0.984, and accuracy 0.988. This matches its best validation F1 score of 0.985. Of the 8{,}165 ham messages, 78 (1.0\%) are flagged as spam, and of the 5{,}232 spam messages, 86 (1.6\%) are missed. The error rate is 0.3\% for messages of at most 40 characters and 2.2\% for messages longer than 160 characters.
 
-\textbf{Training curve:} Figure~\ref{fig:lstm_curve} shows that training is unstable in epoch 2, then both losses decrease together. The validation F1 score is highest at epoch 8, and training stops at epoch 11, after about 6 minutes. The validation loss stays close to the training loss throughout.
+\textbf{Training curve:} Figure ~\ref{fig:lstm_curve} shows that training is unstable in epoch 2, then both losses decrease together. The validation F1 score is highest at epoch 8, and training stops at epoch 11. The validation loss stays close to the training loss throughout.
 
 \begin{figure}[t]
   \centering
@@ -337,7 +337,7 @@ The BiLSTM is our baseline model. It is trained from scratch with no pretrained 
 \section{Discussion}
 \label{sec:discussion}
 
-\textbf{Comparison with the baseline:} DistilBERT makes 90 errors on the test split, compared with 164 for the BiLSTM, so pretraining removes almost half of the baseline's mistakes. Measured by F1 score, however, the gain is small (0.984 to 0.993), and both models misclassify fewer than 2\% of messages. The improvement is real but modest: the baseline, trained from scratch, already solves most of the task.
+\textbf{Comparison with the baseline:} DistilBERT makes 90 errors on the test split, compared with 164 for the BiLSTM, so pretraining removes almost half of the baseline's mistakes. However, measured by F1 score, the improvement is small (0.984 to 0.993), and both models misclassify fewer than 2\% of messages. The improvement is real but modest: the baseline, trained from scratch, already solves most of the task.
 
 \textbf{Why the baseline is already strong:} most spam in the dataset contains surface cues such as links, currency symbols, and words like ``free'' or ``call'' (Section~\ref{sec:data}). These cues are visible character by character, so a small model with no prior knowledge of language can learn them from the training split alone.
 
