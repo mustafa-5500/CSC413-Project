@@ -121,7 +121,7 @@ Compared to other datasets (which have less than 1000 spam messages), a larger q
 % [Describe important patterns, distributions, examples, or challenges
 % discovered during data exploration. Add plots or tables if useful.]
 We now analyze the dataset to look for characteristics of interest. There are no empty or whitespace-only messages, but there are 22 duplicate messages (which do not have conflicting labels), and there are 2 entries that do not have a label. As such, we are able to use 99.9671$\%$ of the dataset. 
-In general, spam messages are longer than ham ones: the median length of a spam text is 136 characters, while the median for ham is 50. Additionally, half of all ham messages are under 50 characters long. The following histogram shows the distribution of character count for each class.
+In general, spam messages are longer than ham ones: the median length of a spam text is 136 characters, while the median for ham is 50. Additionally, half of all ham messages are under 50 characters long. Figure~\ref{fig:histogram} shows the distribution of character count for each class.
 
 \begin{figure}[H]
     \centering
@@ -249,6 +249,7 @@ H = [h_{\texttt{[CLS]}}, h_1, \dots, h_n, h_{\texttt{[SEP]}}]
 \[
 \hat{y} = P(\text{spam}) \in (0,1).
 \]
+Table~\ref{tab:distilbert_params} lists the learned parameters of each part.
 
 \begin{table}[H]
   \centering \small
@@ -258,10 +259,10 @@ H = [h_{\texttt{[CLS]}}, h_1, \dots, h_n, h_{\texttt{[SEP]}}]
     \toprule
     Component & Weights & Biases & Total \\
     \midrule
-    (1) Token embedding (\(30{,}522 \times 768\)) & 23{,}440{,}896 & 0 & 23{,}440{,}896 \\ % vocab_size x dim
-    (1) Position embedding (\(512 \times 768\)) & 393{,}216 & 0 & 393{,}216 \\ %max_position_embeddings x dim
+    (2) Token embedding (\(30{,}522 \times 768\)) & 23{,}440{,}896 & 0 & 23{,}440{,}896 \\ % vocab_size x dim
+    (2) Position embedding (\(512 \times 768\)) & 393{,}216 & 0 & 393{,}216 \\ %max_position_embeddings x dim
     (2) Embedding layer norm (\(768\)) & 768 & 768 & 1{,}536 \\
-    (2) Transformer encoder, 6 layers & 42{,}476{,}544 & 50{,}688 & 42{,}527{,}232 \\
+    (3) Transformer encoder, 6 layers & 42{,}476{,}544 & 50{,}688 & 42{,}527{,}232 \\
     (4) Pre-classifier (\(768 \to 768\)) & 589{,}824 & 768 & 590{,}592 \\ %dim x dim
     (4) Classifier (\(768 \to 2\)) & 1{,}536 & 2 & 1{,}538 \\ % dim x 2
     \midrule
@@ -313,7 +314,7 @@ The BiLSTM is our baseline model. It is trained from scratch with no pretrained 
 
 \textbf{BiLSTM baseline:} the baseline reaches a test F1 score of 0.984, with precision 0.985, recall 0.984, and accuracy 0.988. This matches its best validation F1 score of 0.985. Of the 8{,}165 ham messages, 78 (1.0\%) are flagged as spam, and of the 5{,}232 spam messages, 86 (1.6\%) are missed. The error rate is 0.3\% for messages of at most 40 characters and 2.2\% for messages longer than 160 characters.
 
-\textbf{Training curve:} Figure ~\ref{fig:lstm_curve} shows that training is unstable in epoch 2, then both losses decrease together. The validation F1 score is highest at epoch 8, and training stops at epoch 11. The validation loss stays close to the training loss throughout.
+\textbf{Training curve:} Figure~\ref{fig:lstm_curve} shows that training is unstable in epoch 2, then both losses decrease together. The validation F1 score is highest at epoch 8, and training stops at epoch 11. The validation loss stays close to the training loss throughout.
 
 \begin{figure}[H]
   \centering
@@ -364,9 +365,9 @@ The BiLSTM is our baseline model. It is trained from scratch with no pretrained 
 
 Our dataset combines data from different sources such as volunteers, other public datasets, and Twitter \cite{salman2024investigating}; it is unclear what the consent policy was for the sources and 
 whether the policy applies after the data is copied into the Super SMS dataset. In particular, data could have been collected from Twitter without the user's consent. As well, the ham
-texts are snipets from personal conversations that may contain sensitive info.
-Additionally, our dataset is not representative of all demographics and geographic regions. Thus the model may become biased againt people from other backgrounds
-as their vernecular and writing style is different, such as flagging the spelling or grammar mistakes from a user who is not fluent in English.
+texts are snippets from personal conversations that may contain sensitive information.
+Additionally, our dataset is not representative of all demographics and geographic regions. Thus the model may become biased against people from other backgrounds
+as their vernacular and writing style is different, such as flagging the spelling or grammar mistakes from a user who is not fluent in English.
 
 There are also flaws in the dataset's classification. The dataset labels all promotional messages and unknown URLs as spam. However, a user may have voluntarily signed up to receive promotional 
 news, or the URL could be a legitimate link to a local business, which affects how certain groups of people are represented in the data.
@@ -377,7 +378,7 @@ news, or the URL could be a legitimate link to a local business, which affects h
 Our model can help people identify spam messages and reduce their risk of falling victim to scams. However, the model can incorrectly classify a ham text (false positive); health alerts, appointment
  reminders, and other formal texts may be identified as spam. 
 
-The model can also be misused. A spammer may use the model to test their spam messages, or analyze the classification patterns to determine ways to avoid detection. This inadverdently helps 
+The model can also be misused. A spammer may use the model to test their spam messages, or analyze the classification patterns to determine ways to avoid detection. This inadvertently helps 
 them improve the quality of their spam messages and makes it more difficult to detect spam. As well, the model can be modified to collect people's messages without their consent or knowledge.
 
 % ============================================================
