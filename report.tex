@@ -315,9 +315,9 @@ The BiLSTM is our baseline model. It is trained from scratch with no pretrained 
 
 \textbf{Training curve:} Figure ~\ref{fig:lstm_curve} shows that training is unstable in epoch 2, then both losses decrease together. The validation F1 score is highest at epoch 8, and training stops at epoch 11. The validation loss stays close to the training loss throughout.
 
-\begin{figure}[t]
+\begin{figure}[H]
   \centering
-  \includegraphics[width=\textwidth]{Diagram/lstm_training_curve.png}
+  \includegraphics[width=0.8\textwidth]{Diagram/lstm_training_curve.png}
   \caption{Training curve of the BiLSTM baseline. (a) Class-weighted cross-entropy loss on the training split (blue) and validation split (orange) after each epoch. (b) Spam-class F1 score on the validation split. The dashed line marks epoch 8, whose weights are kept.}
   \label{fig:lstm_curve}
 \end{figure}
@@ -326,9 +326,9 @@ The BiLSTM is our baseline model. It is trained from scratch with no pretrained 
 
 \textbf{Training curve:} Figure~\ref{fig:distilbert_curve} shows that both losses fall in the first epoch, after which the training loss keeps falling to almost zero (0.0004) while the validation loss rises from 0.029 to 0.054, so the model starts to overfit after the first epoch. The validation F1 score is highest at epoch 4 (0.993). Unlike the BiLSTM, whose training and validation losses stay close together, the DistilBERT training loss is more than two orders of magnitude below the validation loss by the last epoch.
 
-\begin{figure}[t]
+\begin{figure}[H]
   \centering
-  \includegraphics[width=\textwidth]{Diagram/distilbert_training_curve.png}
+  \includegraphics[width=0.8\textwidth]{Diagram/distilbert_training_curve.png}
   \caption{Training curve of the DistilBERT fine-tuning run. (a) Class-weighted cross-entropy loss on the training split (blue) and validation split (orange) after each epoch. (b) Spam-class F1 score on the validation split. The dashed line marks epoch 4, whose weights are kept.}
   \label{fig:distilbert_curve}
 \end{figure}
