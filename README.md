@@ -2,6 +2,13 @@
 
 ## Introduction
 
+Text messaging has become a widely used means of communication, creating more opportunities for scammers to reach potential victims. This project investigates SMS spam detection by
+comparing two deep learning approaches: a pretrained DistilBERT Transformer fine-tuned through transfer learning
+and a Bidirectional Long Short-Term Memory (BiLSTM) network trained from scratch. We will use the Super SMS
+Dataset, which contains approximately 67,000 messages labeled as spam or legitimate (ham). The BiLSTM will process messages at the character level, while DistilBERT will use pretrained subword tokenization to capture contextual
+relationships within messages. Both models will be trained and evaluated using identical data splits to ensure a fair
+comparison. Their performance will be assessed using precision, recall, and F1 score for the spam class. Our goal is
+to determine whether DistilBERT offers a performance advantage over BiLSTM for SMS spam classification.
 
 ---
 
@@ -13,13 +20,9 @@
 
 <img src="Diagram/LSTM%20Architecture.png" alt="BiLSTM architecture" width="450">
 
-
-
 #### DistilBERT
 
 <img src="Diagram/DistilBERT%20Architecture-2.png" alt="DistilBERT architecture" width="550">
-
-
 
 ---
 
@@ -31,11 +34,9 @@ We use the **[Super SMS Dataset](https://github.com/smspamresearch/spstudy/)** (
 
 <img src="Diagram/dataset-histogram.png" alt="Message length distribution by class" width="550">
 
-
 ### Data Transformation
 
 Preprocessing is in [Data/data_processed/data_cleaning.py](Data/data_processed/data_cleaning.py):
-
 
 ---
 
@@ -50,18 +51,13 @@ Preprocessing is in [Data/data_processed/data_cleaning.py](Data/data_processed/d
 **DistilBERT**
 <img src="Diagram/distilbert_training_curve.png" alt="DistilBERT training curve" width="700">
 
-
 ---
 
 ## Results
 
-
-
-
 ---
 
 ## Ethical Considerations
-
 
 ---
 
@@ -71,19 +67,3 @@ Preprocessing is in [Data/data_processed/data_cleaning.py](Data/data_processed/d
 - **Miranda:** Dataset selection, exploratory analysis, preprocessing, and ethical considerations.
 - **Mustafa:** DistilBERT implementation and architecture documentation.
 - **Yoyo:** BiLSTM implementation and architecture documentation.
-  
----
-
-## Repository Structure
-
-```
-Data/
-  SuperSMS/                  # raw dataset (git submodule)
-  data_processed/            # cleaning script + train/val/test CSVs
-  data_explore.ipynb         # exploratory data analysis
-LSTM/
-  bilstm.py                  # BiLSTM: `python LSTM/bilstm.py train` / `test`
-  train_log.csv              # per-epoch losses and validation metrics
-Diagram/                     # architecture figures, data plots, training curves
-report.tex / report.pdf      # full project report
-```
