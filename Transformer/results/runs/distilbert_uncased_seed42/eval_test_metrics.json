@@ -1,0 +1,21 @@
+{
+  "run_id": "distilbert_uncased_seed42",
+  "split": "test",
+  "checkpoint": "Transformer/results/runs/distilbert_uncased_seed42/model",
+  "loss": 0.04021735285595916,
+  "metrics": {
+    "threshold": 0.49,
+    "precision": 0.9929064417177914,
+    "recall": 0.9898700305810397,
+    "f1": 0.9913859111791731,
+    "pr_auc": 0.9987288070269392,
+    "roc_auc": 0.9993857691421767,
+    "tp": 5179,
+    "fp": 37,
+    "tn": 8128,
+    "fn": 53,
+    "support": 13397
+  },
+  "rows": 13397,
+  "limit": null
+}
