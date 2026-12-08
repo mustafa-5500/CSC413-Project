@@ -42,6 +42,25 @@ The first message has typical spam cues ("free", "discount", "call", "tollfree",
 
 <img src="Diagram/DistilBERT%20Architecture-2.png" alt="DistilBERT architecture" width="550">
 
+Code: [Transformer/src/model.py](Transformer/src/model.py) builds the classifier and [Transformer/scripts/run_baseline.py](Transformer/scripts/run_baseline.py) runs fine-tuning. The model reads a message as subword tokens instead of characters. Forward pass for one message of $n$ subword tokens:
+
+1. **Tokenization and input encoding** 
+2. **Token and position embeddings** 
+3. **Transformer encoder** 
+4. **Classification head** 
+
+**Number of parameters (66,955,010 in total, 268 MB)**
+
+**Examples from the test set**:
+
+| | Message (after preprocessing) | True label | $P(\text{spam})$ | Prediction |
+|---|---|---|---:|---|
+| Successful | airtel hellotune activation par  ka discount wo bhi free unlimited hellotune download par call tollfree anya offers  call  ya  tollfree | spam | 1.000 | spam |
+| Successful | nicholas this be brian with ca healthy nail salon collaborative www.cahealthynailsalons.org are you vote today | spam | 1.000 | spam |
+| Unsuccessful | sent you 87.35 www.interaccollect.com | spam | 0.475 | ham |
+
+The first message has typical spam cues ("free", "discount", "call", "tollfree", "offers"), so the model is certain. The second message is the same one the BiLSTM scores 0.404 on: it reads like a personal message, but DistilBERT labels it spam and is almost certain, which is one of the clearest qualitative differences between the two models on this split. The third message is a short payment notice with a link that the dataset labels as spam; the model scores it just below the 0.49 threshold and predicts ham.
+
 ---
 
 ## Data
@@ -68,6 +87,12 @@ Preprocessing is in [Data/data_processed/data_cleaning.py](Data/data_processed/d
 
 Run `python LSTM/bilstm.py train` to train. It writes one row per epoch to [LSTM/train_log.csv](LSTM/train_log.csv), and `python LSTM/plot_training_curve.py` draws the figure above from that log. 
 
+**DistilBERT**
+
+<img src="Diagram/distilbert_training_curve.png" alt="DistilBERT training curve" width="700">
+
+Run `python Transformer/scripts/run_baseline.py --config Transformer/configs/distilbert_uncased.json` to fine-tune. It writes one row per epoch to [Transformer/results/runs/distilbert_uncased_seed42/train_log.csv](Transformer/results/runs/distilbert_uncased_seed42/train_log.csv) and keeps the checkpoint, test predictions and metrics in the same run directory; the figure above is drawn from that log.
+
 ### BiLSTM Hyperparameters
 
 | Setting | Value |
@@ -82,8 +107,21 @@ Run `python LSTM/bilstm.py train` to train. It writes one row per epoch to [LSTM
 
 **Tuning:** the embedding size, dropout, learning rate and batch size are common default values and were not tuned. The only setting chosen on the validation split is the number of epochs: after each epoch the model is evaluated on the validation split, and the weights with the best spam class F1 score are kept.
 
-**DistilBERT**
-<img src="Diagram/distilbert_training_curve.png" alt="DistilBERT training curve" width="700">
+### DistilBERT Hyperparameters
+
+| Setting | Value |
+|---|---|
+| Checkpoint | `distilbert-base-uncased`, 6 layers, 12 heads, 768 hidden |
+| Maximum sequence length | 128 subword tokens (truncates 0.2% of the training split; the median message is 26 tokens) |
+| Optimizer, learning rate | AdamW, weight decay 0.01; 5e-5 for the encoder, 1e-3 for the classification head |
+| Learning rate schedule | 10% linear warm-up, then linear decay |
+| Batch size | 32, padded dynamically within each batch |
+| Loss | cross-entropy weighted for the class imbalance, spam weighted by N_ham / N_spam = 1.56 |
+| Epochs | at most 5, early stopping after 2 epochs without a better validation F1 |
+| Regularization | dropout 0.1 in the encoder and 0.2 in the head, gradient clipping at 1.0, mixed precision |
+| Random seed | 42 |
+
+**Tuning:** the learning rate, weight decay, batch size, dropout and warm-up ratio are common fine-tuning defaults and were not tuned. The two settings chosen on the validation split are the number of epochs and the spam decision threshold.
 
 ---
 
@@ -100,6 +138,25 @@ Run `python LSTM/bilstm.py train` to train. It writes one row per epoch to [LSTM
 | Precision | Recall | F1 score |
 |---:|---:|---:|
 | 0.985 | 0.984 | 0.984 |
+
+### DistilBERT
+
+`python Transformer/scripts/evaluate.py --run-dir Transformer/results/runs/distilbert_uncased_seed42 --split test` evaluates the saved checkpoint on the same 13,397 test messages, at the threshold 0.49 chosen on the validation split:
+
+| Precision | Recall | F1 score |
+|---:|---:|---:|
+| 0.993 | 0.990 | 0.991 |
+
+The model makes 90 errors: 37 ham messages flagged as spam (false positives) and 53 spam messages missed (false negatives). PR-AUC is 0.999 and ROC-AUC is 0.999.
+
+### Comparison
+
+| Model | Parameters | Precision | Recall | F1 score | Test errors |
+|---|---:|---:|---:|---:|---:|
+| BiLSTM (baseline) | 207,233 | 0.985 | 0.984 | 0.984 | 164 |
+| DistilBERT | 66,955,010 | 0.993 | 0.990 | 0.991 | 90 |
+
+Most of the remaining difference is on long messages. Above 160 characters the BiLSTM misclassifies 2.2% of messages and DistilBERT 1.2%. DistilBERT reaches its higher score with about 320 times as many parameters, so it is much larger to store and, per message, slower to run.
 
 ---
 
