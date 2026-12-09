@@ -29,6 +29,11 @@ Code: [LSTM/bilstm.py](LSTM/bilstm.py). The model reads a message one character 
 
 **Number of parameters (207,233 in total)**
 
+- **Character embedding (8,320):** one learned 64-dimensional vector for each of the 130 vocabulary entries, $130 \times 64$.
+- **BiLSTM layer (198,656):** each direction has 4 gates (input, forget, cell, output) of 128 units. Every gate takes the 64-dimensional character embedding and the previous 128-dimensional hidden state, so one direction has $4 \times 128 \times (64 + 128) = 98{,}304$ weights, plus $2 \times 4 \times 128 = 1{,}024$ biases (PyTorch keeps one bias for the input and one for the hidden state). The two directions have separate weights: $2 \times (98{,}304 + 1{,}024)$.
+- **Linear classifier (257):** one weight per entry of the 256-dimensional message vector plus one bias.
+- Dropout, the sigmoid and the concatenation have no parameters, so 96% of the model is the BiLSTM layer.
+
 **Examples from the test set**:
 
 | | Message (after preprocessing) | True label | $P(\text{spam})$ | Prediction |
@@ -50,6 +55,17 @@ Code: [Transformer/src/model.py](Transformer/src/model.py) builds the classifier
 4. **Classification head** 
 
 **Number of parameters (66,955,010 in total, 268 MB)**
+
+- **Token embedding (23,440,896):** one learned 768-dimensional vector for each of the 30,522 subword tokens, $30{,}522 \times 768$. This is 35% of the model.
+- **Position embedding (393,216):** one 768-dimensional vector for each of the 512 positions, $512 \times 768$.
+- **Embedding layer norm (1,536):** a scale and a shift for each of the 768 dimensions.
+- **Transformer encoder (42,527,232):** 6 identical layers of 7,087,872 parameters each:
+  - self-attention: the query, key, value and output projections are each $768 \times 768$ weights plus 768 biases, $4 \times 590{,}592 = 2{,}362{,}368$;
+  - feed-forward network: $768 \to 3072$ and $3072 \to 768$, $(768 \times 3072 + 3072) + (3072 \times 768 + 768) = 4{,}722{,}432$;
+  - two layer norms, $2 \times 1{,}536 = 3{,}072$.
+- **Pre-classifier (590,592):** $768 \times 768$ weights plus 768 biases.
+- **Classifier (1,538):** $768 \times 2$ weights plus 2 biases.
+- Only the pre-classifier and classifier are new; the other 99.1% of the parameters start from the pretrained `distilbert-base-uncased` checkpoint and are fine-tuned.
 
 **Examples from the test set**:
 
@@ -169,6 +185,8 @@ Run `python Transformer/scripts/run_baseline.py --config Transformer/configs/dis
 |---:|---:|---:|
 | 0.985 | 0.984 | 0.984 |
 
+The model makes 164 errors: 78 ham messages flagged as spam (false positives) and 86 spam messages missed (false negatives). The test F1 score matches its best validation F1 score of 0.985. Errors are rare on short messages and more common on long ones: 0.3% of messages of at most 40 characters are misclassified, compared with 2.2% of messages longer than 160 characters.
+
 ### DistilBERT
 
 `python Transformer/scripts/evaluate.py --run-dir Transformer/results/runs/distilbert_uncased_seed42 --split test` evaluates the saved checkpoint on the same 13,397 test messages, at the threshold 0.49 chosen on the validation split:
@@ -187,6 +205,18 @@ The model makes 90 errors: 37 ham messages flagged as spam (false positives) and
 | DistilBERT | 66,955,010 | 0.993 | 0.990 | 0.991 | 90 |
 
 Most of the remaining difference is on long messages. Above 160 characters the BiLSTM misclassifies 2.2% of messages and DistilBERT 1.2%. DistilBERT reaches its higher score with about 320 times as many parameters, so it is much larger to store and, per message, slower to run.
+
+### Are these results reasonable?
+
+Both models misclassify fewer than 2% of test messages. We think this is reasonable for this task and not a sign of a flaw in the evaluation:
+
+- **The task is easy for most messages.** Most spam carries surface cues that ham rarely has (see Data): URLs appear in 26.8% of spam but 0.19% of ham, and currency symbols or call-to-action words in 61.2% of spam but 4.9% of ham. Spam is also much longer (median 136 characters against 50). These cues can be read character by character, so even the BiLSTM, which starts with no knowledge of language, can learn them from 40,000 training messages.
+- **The scores are not inflated by overlap between the splits.** Exact duplicates are removed before splitting, and the vocabulary is built from the training split only. Spam is often sent from templates where only a number or link changes, so we also checked for those: after replacing digits and URLs, only 155 of the 13,397 test messages (1.2%) have a copy in the training split, too few to explain the scores.
+- **Neither model overfits in a way that hurts the test score.** The BiLSTM's training and validation losses stay close (Training), and its test F1 score (0.984) matches its validation F1 score (0.985). DistilBERT's validation loss rises after the first epoch, but its validation F1 score keeps improving, and its test F1 score (0.991) is close to the validation value (0.993).
+- **The remaining errors are the hard cases.** The examples in the Model section show the pattern: the misclassified messages have few surface cues. The BiLSTM misses spam written like a personal message, and DistilBERT misses a short payment notice with a link that could pass as a real notification. Even a person could misread these. Errors also grow with length for both models (Comparison), which is where a single 256 number vector in the BiLSTM has to summarize the most text.
+- **The gap between the models is where we expected it.** Pretraining helps most on messages whose label depends on what the words mean rather than on surface cues. That is consistent with DistilBERT fixing the personal sounding spam example and with its advantage on long messages. The gain is modest (F1 0.984 to 0.991) because the surface cues already let the baseline solve most of the task.
+
+These results come from a single training run per model on one dataset, so small differences such as the 0.007 F1 gap may partly be noise. We also expect both models to score lower on newer spam or on spam deliberately disguised to evade filters (see Ethical Considerations).
 
 ---
 
